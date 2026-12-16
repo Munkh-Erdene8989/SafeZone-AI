@@ -20,7 +20,7 @@ export default function HomePage() {
       <main className="flex flex-1 flex-col justify-center py-16">
         <p className="text-sm font-semibold tracking-[0.2em] text-accent">ХӨДӨЛМӨРИЙН АЮУЛГҮЙ БАЙДАЛ</p>
         <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-tight md:text-6xl">
-          Ажлын байрны зургаа илгээгээд, баталсан зөвлөгөө аваарай.
+          ХАБ зөвлөгөө аваарай
         </h1>
         <p className="mt-5 max-w-2xl text-lg text-muted">
           SafeWork нь зураг дээрх эрсдэлийг шинжилж үнэлгээ гаргана. Үр дүн хэрэглэгчид хүрэхээс өмнө админ хянана.

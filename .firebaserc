@@ -1,5 +1,7 @@
 {
   "projects": {
-    "default": "safework-mn"
-  }
+    "default": "safework-4f2dc"
+  },
+  "targets": {},
+  "etags": {}
 }

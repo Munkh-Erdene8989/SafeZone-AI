@@ -25,7 +25,7 @@ npm run dev
 ## Deploy
 
 ```bash
-firebase use safework-mn
+firebase use safework-4f2dc
 firebase functions:secrets:set WESEND_API_KEY
 firebase functions:secrets:set ANTHROPIC_API_KEY
 firebase deploy
