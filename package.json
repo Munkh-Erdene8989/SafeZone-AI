@@ -6,9 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "functions:build": "npm --prefix functions run build",
+    "emulators": "npm run functions:build && firebase emulators:start --project safework-mn"
   },
   "dependencies": {
+    "firebase": "^13.5.1",
     "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1"

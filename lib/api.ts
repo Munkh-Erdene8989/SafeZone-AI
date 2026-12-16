@@ -1,0 +1,53 @@
+import { getFirebaseAuth } from "./firebase";
+
+const baseUrl = process.env.NEXT_PUBLIC_FUNCTIONS_BASE_URL || "";
+
+export class ApiError extends Error {
+  status: number;
+  code: string;
+
+  constructor(status: number, code: string, message: string) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit, auth = true): Promise<T> {
+  if (!baseUrl) {
+    throw new ApiError(500, "missing_api", "Серверийн хаяг тохируулаагүй байна.");
+  }
+
+  const headers = new Headers(init?.headers);
+  headers.set("Content-Type", "application/json");
+
+  if (auth) {
+    const user = getFirebaseAuth().currentUser;
+    if (!user) throw new ApiError(401, "unauthenticated", "Нэвтэрч орно уу.");
+    headers.set("Authorization", `Bearer ${await user.getIdToken()}`);
+  }
+
+  const response = await fetch(`${baseUrl}${path}`, {
+    ...init,
+    headers,
+  });
+
+  const payload = (await response.json().catch(() => ({}))) as {
+    error?: string;
+    code?: string;
+  };
+
+  if (!response.ok) {
+    throw new ApiError(response.status, payload.code || "request_failed", payload.error || "Хүсэлт амжилтгүй.");
+  }
+
+  return payload as T;
+}
+
+export function apiGet<T>(path: string) {
+  return request<T>(path, { method: "GET" });
+}
+
+export function apiPost<T>(path: string, body?: unknown, auth = true) {
+  return request<T>(path, { method: "POST", body: JSON.stringify(body || {}) }, auth);
+}
