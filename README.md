@@ -6,13 +6,13 @@
 
 - Frontend: Next.js, Vercel
 - Backend: Firebase Auth, Firestore, Storage, Cloud Functions
-- Нэвтрэлт: WeSend SMS / имэйл OTP
+- Нэвтрэлт: утасны дугаар баталгаажуулалт, дараа нь 4 оронтой PIN
 - Шинжилгээ: Claude API
 
 ## Локал ажиллуулах
 
 1. `.env.example`-ийг хуулж `.env.local` болгоно.
-2. `functions/.env` дотор `ADMIN_CONTACTS` тохируулна. Жишээ: `99112233,admin@example.mn`
+2. `functions/.env` дотор `ADMIN_USERNAME`, `ADMIN_PASSWORD` тохируулна. Анхдагч утга: `safeworkadmin` / `1234`.
 3. Жинхэнэ түлхүүр байхгүй бол emulator дээр OTP код `000000`, шинжилгээ жишээ дүгнэлтээр ажиллана.
 
 ```bash
@@ -33,4 +33,6 @@ firebase deploy
 
 Vercel дээр `NEXT_PUBLIC_*` хувьсагчдыг тохируулж, `NEXT_PUBLIC_USE_EMULATORS=false`, `NEXT_PUBLIC_FUNCTIONS_BASE_URL`-ийг Cloud Function хаягаар солино.
 
-Админ эрх `ADMIN_CONTACTS` жагсаалтад байгаа утас эсвэл имэйлээр нэвтэрсэн хэрэглэгчид олгогдоно.
+Анх нэвтрэхэд утасны дугаарыг OTP-оор баталгаажуулж, 4 оронтой PIN үүсгэнэ. Дараагийн удаа утас + PIN-ээр нэвтэрнэ. Профайлд нэр, имэйл, албан тушаал, байгууллагын нэр авна.
+
+Админ `/login/admin` хуудсаар нэвтэрнэ. Нэвтрэх нэр `safeworkadmin`, нууц үг `1234`.

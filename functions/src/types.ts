@@ -81,8 +81,10 @@ export interface UserProfile {
   contact: string;
   channel: "sms" | "email";
   name: string;
+  email: string;
   jobTitle: string;
   workplace: string;
+  organization: string;
   role: Role;
   profileComplete: boolean;
   createdAt: string;

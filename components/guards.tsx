@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { isProfileComplete } from "@/lib/types";
 import { useAuth } from "./auth-provider";
 
 export function RequireAuth({
@@ -18,14 +19,14 @@ export function RequireAuth({
   useEffect(() => {
     if (!ready) return;
     if (!configured || !user) {
-      router.replace("/login");
+      router.replace(admin ? "/login/admin" : "/login");
       return;
     }
     if (admin && role !== "admin") {
       router.replace("/app");
       return;
     }
-    if (!admin && profile && !profile.profileComplete && pathname !== "/app/profile") {
+    if (!admin && profile && !isProfileComplete(profile) && pathname !== "/app/profile") {
       router.replace("/app/profile");
     }
   }, [admin, configured, pathname, profile, ready, role, router, user]);

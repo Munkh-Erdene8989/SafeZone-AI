@@ -46,7 +46,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             className="rounded-full border border-line px-3 py-2 text-xs text-muted"
             onClick={async () => {
               await logout();
-              router.replace("/login");
+              router.replace("/login/admin");
             }}
           >
             Гарах

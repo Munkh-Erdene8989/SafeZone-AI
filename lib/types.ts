@@ -75,12 +75,29 @@ export interface UserProfile {
   contact: string;
   channel: "sms" | "email";
   name: string;
+  email?: string;
   jobTitle: string;
   workplace: string;
+  organization?: string;
   role: Role;
   profileComplete: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export function organizationName(profile: Pick<UserProfile, "organization" | "workplace"> | null | undefined) {
+  return (profile?.organization || profile?.workplace || "").trim();
+}
+
+export function isProfileComplete(profile: UserProfile | null | undefined) {
+  if (!profile) return false;
+  const email = (profile.email || "").trim();
+  return (
+    profile.name.trim().length >= 2 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
+    profile.jobTitle.trim().length >= 2 &&
+    organizationName(profile).length >= 2
+  );
 }
 
 export interface Inspection {

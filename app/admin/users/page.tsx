@@ -4,7 +4,7 @@ import { collection, onSnapshot } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { Badge, Card } from "@/components/ui";
 import { ensureFirebase, getDb } from "@/lib/firebase";
-import type { UserProfile } from "@/lib/types";
+import { organizationName, type UserProfile } from "@/lib/types";
 
 export default function UsersPage() {
   const [users, setUsers] = useState<UserProfile[]>([]);
@@ -31,7 +31,9 @@ export default function UsersPage() {
             <div>
               <h2 className="font-semibold">{user.name || "Мэдээлэл дутуу"}</h2>
               <p className="text-sm text-muted">
-                {user.contact} · {user.jobTitle || "Албан тушаал заагаагүй"} · {user.workplace || "Ажлын байр заагаагүй"}
+                {user.contact}
+                {user.email ? ` · ${user.email}` : ""} · {user.jobTitle || "Албан тушаал заагаагүй"} ·{" "}
+                {organizationName(user) || "Байгууллага заагаагүй"}
               </p>
             </div>
             <Badge tone={user.role === "admin" ? "accent" : "neutral"}>{user.role === "admin" ? "Админ" : "Хэрэглэгч"}</Badge>

@@ -1,3 +1,4 @@
+import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
@@ -5,6 +6,7 @@ import { getStorage } from "firebase-admin/storage";
 import { defineSecret } from "firebase-functions/params";
 import { onRequest } from "firebase-functions/v2/https";
 import { analyzePhotos } from "./claude";
+import { hashPin, isValidPin, verifyPinHash } from "./pin";
 import type {
   AdviceItem,
   AiAnalysis,
@@ -45,22 +47,35 @@ function nowIso() {
   return new Date().toISOString();
 }
 
-function normalizeContact(raw: string): { contact: string; channel: "sms" | "email" } {
-  const value = raw.trim();
-  if (value.includes("@")) {
-    const email = value.toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      throw new HttpError(400, "invalid_contact", "Имэйл хаягаа шалгана уу.");
-    }
-    return { contact: email, channel: "email" };
-  }
-
-  const digits = value.replace(/\D/g, "");
+function normalizePhone(raw: string) {
+  const digits = raw.replace(/\D/g, "");
   const phone = digits.startsWith("976") && digits.length === 11 ? digits.slice(3) : digits;
   if (!/^\d{8}$/.test(phone)) {
     throw new HttpError(400, "invalid_contact", "Утасны дугаар 8 оронтой байх ёстой.");
   }
-  return { contact: phone, channel: "sms" };
+  return phone;
+}
+
+function normalizeEmail(raw: string) {
+  const email = raw.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new HttpError(400, "invalid_email", "Имэйл хаягаа шалгана уу.");
+  }
+  return email;
+}
+
+function organizationOf(profile: UserProfile) {
+  return String(profile.organization || profile.workplace || "").trim();
+}
+
+function profileIsComplete(profile: UserProfile) {
+  const email = String(profile.email || "").trim();
+  return (
+    String(profile.name || "").trim().length >= 2 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
+    String(profile.jobTitle || "").trim().length >= 2 &&
+    organizationOf(profile).length >= 2
+  );
 }
 
 function adminContacts(): Set<string> {
@@ -75,6 +90,20 @@ function adminContacts(): Set<string> {
 
 function uidFor(contact: string) {
   return `u_${Buffer.from(contact).toString("hex").slice(0, 40)}`;
+}
+
+function adminUsername() {
+  return (process.env.ADMIN_USERNAME || "safeworkadmin").trim().toLowerCase();
+}
+
+function adminPassword() {
+  return process.env.ADMIN_PASSWORD || "1234";
+}
+
+function secretsEqual(left: string, right: string) {
+  const a = createHash("sha256").update(left).digest();
+  const b = createHash("sha256").update(right).digest();
+  return timingSafeEqual(a, b);
 }
 
 async function readBody(req: { body?: unknown; rawBody?: Buffer }) {
@@ -139,6 +168,145 @@ async function loadProfile(uid: string): Promise<UserProfile> {
   const snap = await db.collection("users").doc(uid).get();
   if (!snap.exists) throw new HttpError(404, "not_found", "Хэрэглэгч олдсонгүй.");
   return snap.data() as UserProfile;
+}
+
+async function hasPin(uid: string) {
+  const snap = await db.collection("userSecrets").doc(uid).get();
+  return Boolean(snap.data()?.pinHash);
+}
+
+async function sendOtp(contact: string) {
+  await enforceRateLimit(`otp_${contact}`, 5, 10 * 60 * 1000);
+
+  if (!wesendConfigured()) {
+    if (process.env.FUNCTIONS_EMULATOR !== "true") {
+      throw new HttpError(500, "missing_key", "Код илгээх тохиргоо дутуу байна.");
+    }
+    const verificationId = `local_${Date.now()}`;
+    await db.collection("otpSessions").doc(verificationId).set({
+      contact,
+      channel: "sms",
+      local: true,
+      expiresAt: Date.now() + 5 * 60 * 1000,
+      createdAt: nowIso(),
+    });
+    return {
+      verificationId,
+      channel: "sms" as const,
+      expiresAt: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+      sandbox: true,
+      localCode: "000000",
+    };
+  }
+
+  const verification = await createVerification(contact);
+  await db.collection("otpSessions").doc(verification.id).set({
+    contact,
+    channel: verification.channel,
+    local: false,
+    expiresAt: Date.parse(verification.expires_at),
+    createdAt: nowIso(),
+  });
+  return {
+    verificationId: verification.id,
+    channel: verification.channel,
+    expiresAt: verification.expires_at,
+    sandbox: verification.sandbox,
+  };
+}
+
+async function ensureUserAccount(contact: string) {
+  const uid = uidFor(contact);
+  const isAdmin = adminContacts().has(contact.toLowerCase());
+  const role: Role = isAdmin ? "admin" : "user";
+
+  try {
+    await getAuth().getUser(uid);
+  } catch {
+    await getAuth().createUser({
+      uid,
+      displayName: contact,
+    });
+  }
+
+  await getAuth().setCustomUserClaims(uid, { admin: isAdmin, role });
+
+  const userRef = db.collection("users").doc(uid);
+  const existing = await userRef.get();
+  if (!existing.exists) {
+    const profile: UserProfile = {
+      uid,
+      contact,
+      channel: "sms",
+      name: "",
+      email: "",
+      jobTitle: "",
+      workplace: "",
+      organization: "",
+      role,
+      profileComplete: false,
+      createdAt: nowIso(),
+      updatedAt: nowIso(),
+    };
+    await userRef.set(profile);
+  } else if (existing.data()?.role !== role) {
+    await userRef.update({ role, updatedAt: nowIso() });
+  }
+
+  return { uid, isAdmin, role };
+}
+
+async function issueLogin(contact: string) {
+  const { uid, isAdmin, role } = await ensureUserAccount(contact);
+  const token = await getAuth().createCustomToken(uid, { admin: isAdmin, role });
+  const profile = (await db.collection("users").doc(uid).get()).data() as UserProfile;
+  return {
+    token,
+    role,
+    profileComplete: profileIsComplete(profile),
+  };
+}
+
+async function issueAdminLogin() {
+  const uid = "admin_safework";
+  const username = adminUsername();
+
+  try {
+    await getAuth().getUser(uid);
+  } catch {
+    await getAuth().createUser({
+      uid,
+      displayName: username,
+    });
+  }
+
+  await getAuth().setCustomUserClaims(uid, { admin: true, role: "admin" });
+
+  const userRef = db.collection("users").doc(uid);
+  const existing = await userRef.get();
+  const current = (existing.data() || {}) as Partial<UserProfile>;
+  const profile: UserProfile = {
+    uid,
+    contact: username,
+    channel: "sms",
+    name: current.name || "Админ",
+    email: current.email || "",
+    jobTitle: current.jobTitle || "Админ",
+    workplace: current.workplace || "SafeWork",
+    organization: current.organization || current.workplace || "SafeWork",
+    role: "admin",
+    profileComplete: true,
+    createdAt: current.createdAt || nowIso(),
+    updatedAt: nowIso(),
+  };
+  await userRef.set(profile, { merge: true });
+
+  const token = await getAuth().createCustomToken(uid, { admin: true, role: "admin" });
+  return {
+    token,
+    role: "admin" as const,
+    profileComplete: true,
+  };
 }
 
 function publicInspection(id: string, data: FirebaseFirestore.DocumentData) {
@@ -270,46 +438,41 @@ export const api = onRequest(
       const path = (apiIndex >= 0 ? url.pathname.slice(apiIndex + 4) : url.pathname) || "/";
       const body = req.method === "GET" ? {} : await readBody(req);
 
-      if (req.method === "POST" && path === "/auth/otp") {
-        const { contact, channel } = normalizeContact(String(body.to || ""));
-        await enforceRateLimit(`otp_${contact}`, 5, 10 * 60 * 1000);
-
-        if (!wesendConfigured()) {
-          if (process.env.FUNCTIONS_EMULATOR !== "true") {
-            throw new HttpError(500, "missing_key", "Код илгээх тохиргоо дутуу байна.");
-          }
-          const verificationId = `local_${Date.now()}`;
-          await db.collection("otpSessions").doc(verificationId).set({
-            contact,
-            channel,
-            local: true,
-            expiresAt: Date.now() + 5 * 60 * 1000,
-            createdAt: nowIso(),
-          });
-          res.json({
-            verificationId,
-            channel,
-            expiresAt: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
-            sandbox: true,
-            localCode: "000000",
-          });
-          return;
+      if (req.method === "POST" && path === "/auth/admin") {
+        const username = String(body.username || "").trim().toLowerCase();
+        const password = String(body.password || "");
+        if (!username || !password) {
+          throw new HttpError(400, "invalid_request", "Нэвтрэх нэр болон нууц үгээ оруулна уу.");
         }
 
-        const verification = await createVerification(contact);
-        await db.collection("otpSessions").doc(verification.id).set({
-          contact,
-          channel: verification.channel,
-          local: false,
-          expiresAt: Date.parse(verification.expires_at),
-          createdAt: nowIso(),
-        });
-        res.json({
-          verificationId: verification.id,
-          channel: verification.channel,
-          expiresAt: verification.expires_at,
-          sandbox: verification.sandbox,
-        });
+        await enforceRateLimit("admin_login", 8, 10 * 60 * 1000);
+
+        const usernameOk = secretsEqual(username, adminUsername());
+        const passwordOk = secretsEqual(password, adminPassword());
+        if (!usernameOk || !passwordOk) {
+          throw new HttpError(401, "invalid_credentials", "Нэвтрэх нэр эсвэл нууц үг буруу байна.");
+        }
+
+        res.json(await issueAdminLogin());
+        return;
+      }
+
+      if (req.method === "POST" && path === "/auth/start") {
+        const contact = normalizePhone(String(body.to || ""));
+        const uid = uidFor(contact);
+        if (await hasPin(uid)) {
+          res.json({ step: "pin", phone: contact });
+          return;
+        }
+        const otp = await sendOtp(contact);
+        res.json({ step: "otp", phone: contact, ...otp });
+        return;
+      }
+
+      if (req.method === "POST" && path === "/auth/otp") {
+        const contact = normalizePhone(String(body.to || ""));
+        const otp = await sendOtp(contact);
+        res.json({ step: "otp", phone: contact, ...otp });
         return;
       }
 
@@ -341,63 +504,91 @@ export const api = onRequest(
         }
 
         const contact = String(session.contact);
-        const channel = session.channel === "email" ? "email" : "sms";
-        const uid = uidFor(contact);
-        const isAdmin = adminContacts().has(contact.toLowerCase());
-        const role: Role = isAdmin ? "admin" : "user";
-
-        try {
-          await getAuth().getUser(uid);
-        } catch {
-          await getAuth().createUser({
-            uid,
-            displayName: contact,
-          });
-        }
-
-        await getAuth().setCustomUserClaims(uid, { admin: isAdmin, role });
-
-        const userRef = db.collection("users").doc(uid);
-        const existing = await userRef.get();
-        if (!existing.exists) {
-          const profile: UserProfile = {
-            uid,
-            contact,
-            channel,
-            name: "",
-            jobTitle: "",
-            workplace: "",
-            role,
-            profileComplete: false,
-            createdAt: nowIso(),
-            updatedAt: nowIso(),
-          };
-          await userRef.set(profile);
-        } else if (existing.data()?.role !== role) {
-          await userRef.update({ role, updatedAt: nowIso() });
-        }
-
+        const { uid } = await ensureUserAccount(contact);
         await sessionRef.update({ consumed: true });
-        const token = await getAuth().createCustomToken(uid, { admin: isAdmin, role });
-        const profile = (await userRef.get()).data() as UserProfile;
-        res.json({
-          token,
-          role,
-          profileComplete: Boolean(profile.profileComplete),
+
+        const pinSetupId = `ps_${randomBytes(16).toString("hex")}`;
+        await db.collection("pinSetupSessions").doc(pinSetupId).set({
+          uid,
+          contact,
+          expiresAt: Date.now() + 10 * 60 * 1000,
+          createdAt: nowIso(),
         });
+
+        res.json({
+          pinSetupId,
+          phone: contact,
+          hasPin: await hasPin(uid),
+        });
+        return;
+      }
+
+      if (req.method === "POST" && path === "/auth/pin-setup") {
+        const pinSetupId = String(body.pinSetupId || "");
+        const pin = String(body.pin || "").trim();
+        const pinConfirm = String(body.pinConfirm || "").trim();
+        if (!pinSetupId) throw new HttpError(400, "invalid_request", "Эхлээд утасны дугаараа баталгаажуулна уу.");
+        if (!isValidPin(pin)) throw new HttpError(400, "invalid_pin", "PIN код 4 оронтой тоо байна.");
+        if (pin !== pinConfirm) throw new HttpError(400, "pin_mismatch", "PIN код таарахгүй байна. Дахин оруулна уу.");
+
+        await enforceRateLimit(`pinsetup_${pinSetupId}`, 8, 10 * 60 * 1000);
+
+        const setupRef = db.collection("pinSetupSessions").doc(pinSetupId);
+        const setupSnap = await setupRef.get();
+        if (!setupSnap.exists) throw new HttpError(404, "not_found", "Баталгаажуулалт хүчингүй болсон. Дахин эхэлнэ үү.");
+        const setup = setupSnap.data()!;
+        if (setup.consumed) throw new HttpError(400, "already_used", "Энэ баталгаажуулалтыг аль хэдийн ашигласан.");
+        if (Number(setup.expiresAt) < Date.now()) {
+          throw new HttpError(410, "expired", "Баталгаажуулалтын хугацаа дууссан. Дахин эхэлнэ үү.");
+        }
+
+        const contact = String(setup.contact);
+        const uid = String(setup.uid);
+        await db.collection("userSecrets").doc(uid).set({
+          pinHash: hashPin(pin),
+          updatedAt: nowIso(),
+        });
+        await setupRef.update({ consumed: true });
+        res.json(await issueLogin(contact));
+        return;
+      }
+
+      if (req.method === "POST" && path === "/auth/login") {
+        const contact = normalizePhone(String(body.to || body.phone || ""));
+        const pin = String(body.pin || "").trim();
+        if (!isValidPin(pin)) throw new HttpError(400, "invalid_pin", "PIN код 4 оронтой тоо байна.");
+
+        await enforceRateLimit(`pinlogin_${contact}`, 5, 10 * 60 * 1000);
+
+        const uid = uidFor(contact);
+        const secretSnap = await db.collection("userSecrets").doc(uid).get();
+        const pinHash = String(secretSnap.data()?.pinHash || "");
+        if (!pinHash) {
+          throw new HttpError(400, "pin_required", "Эхлээд утасны дугаараа баталгаажуулж PIN үүсгэнэ үү.");
+        }
+        if (!verifyPinHash(pin, pinHash)) {
+          throw new HttpError(422, "invalid_pin", "Утас эсвэл PIN буруу байна.");
+        }
+
+        res.json(await issueLogin(contact));
         return;
       }
 
       if (req.method === "POST" && path === "/profile") {
         const user = await requireUser(req);
         const name = String(body.name || "").trim().slice(0, 80);
+        const email = normalizeEmail(String(body.email || ""));
         const jobTitle = String(body.jobTitle || "").trim().slice(0, 80);
-        const workplace = String(body.workplace || "").trim().slice(0, 120);
+        const organization = String(body.organization || body.workplace || "").trim().slice(0, 120);
         if (name.length < 2) throw new HttpError(400, "invalid_profile", "Нэрээ бүтнээр нь оруулна уу.");
+        if (jobTitle.length < 2) throw new HttpError(400, "invalid_profile", "Албан тушаалаа оруулна уу.");
+        if (organization.length < 2) throw new HttpError(400, "invalid_profile", "Байгууллагын нэрээ оруулна уу.");
         await db.collection("users").doc(user.uid).update({
           name,
+          email,
           jobTitle,
-          workplace,
+          organization,
+          workplace: organization,
           profileComplete: true,
           updatedAt: nowIso(),
         });
@@ -408,7 +599,7 @@ export const api = onRequest(
       if (req.method === "POST" && path === "/inspections") {
         const user = await requireUser(req);
         const profile = await loadProfile(user.uid);
-        if (!profile.profileComplete) {
+        if (!profileIsComplete(profile)) {
           throw new HttpError(400, "profile_required", "Эхлээд хувийн мэдээллээ бөглөнө үү.");
         }
         await enforceRateLimit(`inspect_${user.uid}`, 20, 24 * 60 * 60 * 1000);

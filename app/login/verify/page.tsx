@@ -2,20 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { FormEvent, useState, useSyncExternalStore } from "react";
-import { useAuth } from "@/components/auth-provider";
 import { Button, Card, Field, Logo } from "@/components/ui";
 import { apiPost, ApiError } from "@/lib/api";
 
 interface OtpState {
   to: string;
   verificationId: string;
-  channel: "sms" | "email";
   localCode?: string;
 }
 
 export default function VerifyPage() {
   const router = useRouter();
-  const { loginWithToken } = useAuth();
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -32,15 +29,17 @@ export default function VerifyPage() {
     setLoading(true);
     setError("");
     try {
-      const result = await apiPost<{ token: string; role: "user" | "admin"; profileComplete: boolean }>(
+      const result = await apiPost<{ pinSetupId: string; phone: string; hasPin: boolean }>(
         "/auth/verify",
         { verificationId: otp.verificationId, code },
         false,
       );
-      const role = await loginWithToken(result.token);
+      sessionStorage.setItem(
+        "safework.pinSetup",
+        JSON.stringify({ pinSetupId: result.pinSetupId, phone: result.phone, hasPin: result.hasPin }),
+      );
       sessionStorage.removeItem("safework.otp");
-      if (!result.profileComplete) router.replace("/app/profile");
-      else router.replace(role === "admin" ? "/admin" : "/app");
+      router.replace("/login/pin-setup");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Код шалгаж чадсангүй. Дахин оролдоно уу.");
     } finally {
@@ -72,7 +71,7 @@ export default function VerifyPage() {
           />
           {error && <p className="text-sm text-danger">{error}</p>}
           <Button className="w-full" disabled={loading || !otp}>
-            {loading ? "Код шалгаж байна..." : "Нэвтрэх"}
+            {loading ? "Код шалгаж байна..." : "Баталгаажуулах"}
           </Button>
         </form>
       </Card>

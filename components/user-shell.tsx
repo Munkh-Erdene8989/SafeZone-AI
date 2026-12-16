@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { organizationName } from "@/lib/types";
 import { useAuth } from "./auth-provider";
 import { Logo } from "./ui";
 
@@ -38,7 +39,7 @@ export function UserShell({ children }: { children: React.ReactNode }) {
           </button>
         </div>
       </header>
-      <p className="mb-4 text-sm text-muted">{profile?.name ? `${profile.name} · ${profile.workplace || "Ажлын байр заагаагүй"}` : "Миний мэдээлэл"}</p>
+      <p className="mb-4 text-sm text-muted">{profile?.name ? `${profile.name} · ${organizationName(profile) || "Байгууллага заагаагүй"}` : "Миний мэдээлэл"}</p>
       <main className="flex-1">{children}</main>
       <nav className="no-print fixed inset-x-0 bottom-0 border-t border-line bg-bg/95 px-4 py-3 backdrop-blur">
         <div className="mx-auto grid max-w-3xl grid-cols-4 gap-2">

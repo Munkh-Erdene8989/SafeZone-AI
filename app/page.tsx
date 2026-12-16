@@ -12,9 +12,14 @@ export default function HomePage() {
     <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-5 py-6">
       <header className="flex items-center justify-between">
         <Logo />
-        <Link href="/login" className="rounded-2xl bg-accent px-4 py-3 text-sm font-semibold text-accent-ink">
-          Нэвтрэх
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link href="/login/admin" className="rounded-2xl border border-line px-4 py-3 text-sm font-semibold">
+            Админ
+          </Link>
+          <Link href="/login" className="rounded-2xl bg-accent px-4 py-3 text-sm font-semibold text-accent-ink">
+            Нэвтрэх
+          </Link>
+        </div>
       </header>
 
       <main className="flex flex-1 flex-col justify-center py-16">
