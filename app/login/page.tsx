@@ -3,18 +3,43 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { DigitBoxes } from "@/components/digit-boxes";
 import { Button, Card, Field, Logo } from "@/components/ui";
 import { apiPost, ApiError } from "@/lib/api";
 
+type LoginTab = "phone" | "email";
+
+function isValidEmail(value: string) {
+  const email = value.trim();
+  return email.includes("@") && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
 export default function LoginPage() {
   const router = useRouter();
-  const [to, setTo] = useState("");
+  const [tab, setTab] = useState<LoginTab>("phone");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setError("");
+
+    const to = tab === "phone" ? phone : email.trim();
+    if (tab === "phone" && !/^\d{8}$/.test(phone)) {
+      setError("Утасны дугаар 8 оронтой байх ёстой.");
+      return;
+    }
+    if (tab === "email" && !email.includes("@")) {
+      setError("Имэйл хаягт @ тэмдэг орсон байх ёстой.");
+      return;
+    }
+    if (tab === "email" && !isValidEmail(email)) {
+      setError("Имэйл хаягаа шалгана уу.");
+      return;
+    }
+
     setLoading(true);
     try {
       const result = await apiPost<{
@@ -52,18 +77,50 @@ export default function LoginPage() {
       <Card className="mt-8">
         <h1 className="text-2xl font-semibold">Нэвтрэх</h1>
         <p className="mt-2 text-sm text-muted">
-          Утасны дугаараа оруулаарай. Анх удаа бол баталгаажуулах код илгээнэ, дараа нь 4 оронтой PIN-ээр нэвтэрнэ.
+          Утас эсвэл имэйлээ сонгоод үргэлжлүүлнэ. Анх удаа бол баталгаажуулах код илгээнэ, дараа нь 4 оронтой PIN-ээр нэвтэрнэ.
         </p>
-        <form className="mt-6 space-y-4" onSubmit={onSubmit}>
-          <Field
-            label="Утасны дугаар"
-            value={to}
-            onChange={(event) => setTo(event.target.value)}
-            placeholder="99112233"
-            autoComplete="tel"
-            inputMode="tel"
-            required
-          />
+        <div className="mt-5 grid grid-cols-2 gap-2 rounded-2xl bg-soft p-1">
+          <button
+            type="button"
+            className={`rounded-xl px-3 py-2 text-sm font-semibold ${tab === "phone" ? "bg-accent text-accent-ink" : "text-muted"}`}
+            onClick={() => {
+              setTab("phone");
+              setError("");
+            }}
+          >
+            Утас
+          </button>
+          <button
+            type="button"
+            className={`rounded-xl px-3 py-2 text-sm font-semibold ${tab === "email" ? "bg-accent text-accent-ink" : "text-muted"}`}
+            onClick={() => {
+              setTab("email");
+              setError("");
+            }}
+          >
+            Имэйл
+          </button>
+        </div>
+        <form className="mt-6 space-y-4" noValidate onSubmit={onSubmit}>
+          {tab === "phone" ? (
+            <DigitBoxes
+              length={8}
+              value={phone}
+              onChange={setPhone}
+              label="Утасны дугаар"
+              autoComplete="tel"
+            />
+          ) : (
+            <Field
+              label="Имэйл"
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="name@company.mn"
+              autoComplete="email"
+              required
+            />
+          )}
           {error && <p className="text-sm text-danger">{error}</p>}
           <Button className="w-full" disabled={loading}>
             {loading ? "Шалгаж байна..." : "Үргэлжлүүлэх"}

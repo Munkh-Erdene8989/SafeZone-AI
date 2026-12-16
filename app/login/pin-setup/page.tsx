@@ -64,8 +64,8 @@ export default function PinSetupPage() {
         <h1 className="text-2xl font-semibold">{setup?.hasPin ? "Шинэ PIN үүсгэх" : "4 оронтой PIN үүсгэх"}</h1>
         <p className="mt-2 text-sm text-muted">
           {setup
-            ? `${setup.phone} дугаар баталгаажлаа. Дараагийн удаа энэ PIN-ээр нэвтэрнэ.`
-            : "Эхлээд утасны дугаараа баталгаажуулна уу."}
+            ? `${setup.phone} баталгаажлаа. Дараагийн удаа энэ PIN-ээр нэвтэрнэ.`
+            : "Эхлээд утас эсвэл имэйлээ баталгаажуулна уу."}
         </p>
         <form className="mt-6 space-y-4" onSubmit={onSubmit}>
           <Field

@@ -78,7 +78,7 @@ export default function PinLoginPage() {
       <Card className="mt-8">
         <h1 className="text-2xl font-semibold">PIN кодоо оруулаарай</h1>
         <p className="mt-2 text-sm text-muted">
-          {login ? `${login.phone} дугаарын 4 оронтой PIN.` : "Эхлээд нэвтрэх хуудас руу орж утасны дугаараа оруулна уу."}
+          {login ? `${login.phone} хаягийн 4 оронтой PIN.` : "Эхлээд нэвтрэх хуудас руу орж утас эсвэл имэйлээ оруулна уу."}
         </p>
         <form className="mt-6 space-y-4" onSubmit={onSubmit}>
           <Field

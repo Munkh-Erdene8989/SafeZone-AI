@@ -1,6 +1,16 @@
 import { getFirebaseAuth } from "./firebase";
 
-const baseUrl = process.env.NEXT_PUBLIC_FUNCTIONS_BASE_URL || "";
+const PRODUCTION_API_URL = "https://us-central1-safework-4f2dc.cloudfunctions.net/api";
+const LOCAL_API_URL = "http://127.0.0.1:5001/safework-4f2dc/us-central1/api";
+
+function resolveBaseUrl() {
+  const configured = (process.env.NEXT_PUBLIC_FUNCTIONS_BASE_URL || "").trim();
+  if (configured) return configured.replace(/\/$/, "");
+  if (process.env.NEXT_PUBLIC_USE_EMULATORS === "true") return LOCAL_API_URL;
+  return PRODUCTION_API_URL;
+}
+
+const baseUrl = resolveBaseUrl();
 
 export class ApiError extends Error {
   status: number;

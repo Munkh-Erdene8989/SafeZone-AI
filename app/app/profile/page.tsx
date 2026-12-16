@@ -15,7 +15,7 @@ export default function ProfilePage() {
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(false);
   const name = draft?.name ?? profile?.name ?? "";
-  const email = draft?.email ?? profile?.email ?? "";
+  const email = draft?.email ?? profile?.email ?? (profile?.contact?.includes("@") ? profile.contact : "");
   const jobTitle = draft?.jobTitle ?? profile?.jobTitle ?? "";
   const organization = draft?.organization ?? organizationName(profile);
 

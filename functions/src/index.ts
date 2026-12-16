@@ -58,10 +58,18 @@ function normalizePhone(raw: string) {
 
 function normalizeEmail(raw: string) {
   const email = raw.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    throw new HttpError(400, "invalid_email", "Имэйл хаягаа шалгана уу.");
+  if (!email.includes("@") || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new HttpError(400, "invalid_email", "Имэйл хаягт @ тэмдэг орсон байх ёстой.");
   }
   return email;
+}
+
+function normalizeContact(raw: string): { contact: string; channel: "sms" | "email" } {
+  const value = raw.trim();
+  if (value.includes("@")) {
+    return { contact: normalizeEmail(value), channel: "email" };
+  }
+  return { contact: normalizePhone(value), channel: "sms" };
 }
 
 function organizationOf(profile: UserProfile) {
@@ -89,6 +97,9 @@ function adminContacts(): Set<string> {
 }
 
 function uidFor(contact: string) {
+  if (contact.includes("@")) {
+    return `u_${createHash("sha256").update(contact).digest("hex").slice(0, 40)}`;
+  }
   return `u_${Buffer.from(contact).toString("hex").slice(0, 40)}`;
 }
 
@@ -175,7 +186,7 @@ async function hasPin(uid: string) {
   return Boolean(snap.data()?.pinHash);
 }
 
-async function sendOtp(contact: string) {
+async function sendOtp(contact: string, channel: "sms" | "email") {
   await enforceRateLimit(`otp_${contact}`, 5, 10 * 60 * 1000);
 
   if (!wesendConfigured()) {
@@ -185,14 +196,14 @@ async function sendOtp(contact: string) {
     const verificationId = `local_${Date.now()}`;
     await db.collection("otpSessions").doc(verificationId).set({
       contact,
-      channel: "sms",
+      channel,
       local: true,
       expiresAt: Date.now() + 5 * 60 * 1000,
       createdAt: nowIso(),
     });
     return {
       verificationId,
-      channel: "sms" as const,
+      channel,
       expiresAt: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
       sandbox: true,
       localCode: "000000",
@@ -237,9 +248,9 @@ async function ensureUserAccount(contact: string) {
     const profile: UserProfile = {
       uid,
       contact,
-      channel: "sms",
+      channel: contact.includes("@") ? "email" : "sms",
       name: "",
-      email: "",
+      email: contact.includes("@") ? contact : "",
       jobTitle: "",
       workplace: "",
       organization: "",
@@ -458,20 +469,20 @@ export const api = onRequest(
       }
 
       if (req.method === "POST" && path === "/auth/start") {
-        const contact = normalizePhone(String(body.to || ""));
+        const { contact, channel } = normalizeContact(String(body.to || ""));
         const uid = uidFor(contact);
         if (await hasPin(uid)) {
-          res.json({ step: "pin", phone: contact });
+          res.json({ step: "pin", phone: contact, channel });
           return;
         }
-        const otp = await sendOtp(contact);
+        const otp = await sendOtp(contact, channel);
         res.json({ step: "otp", phone: contact, ...otp });
         return;
       }
 
       if (req.method === "POST" && path === "/auth/otp") {
-        const contact = normalizePhone(String(body.to || ""));
-        const otp = await sendOtp(contact);
+        const { contact, channel } = normalizeContact(String(body.to || ""));
+        const otp = await sendOtp(contact, channel);
         res.json({ step: "otp", phone: contact, ...otp });
         return;
       }
@@ -554,7 +565,7 @@ export const api = onRequest(
       }
 
       if (req.method === "POST" && path === "/auth/login") {
-        const contact = normalizePhone(String(body.to || body.phone || ""));
+        const { contact } = normalizeContact(String(body.to || body.phone || ""));
         const pin = String(body.pin || "").trim();
         if (!isValidPin(pin)) throw new HttpError(400, "invalid_pin", "PIN код 4 оронтой тоо байна.");
 
@@ -564,10 +575,10 @@ export const api = onRequest(
         const secretSnap = await db.collection("userSecrets").doc(uid).get();
         const pinHash = String(secretSnap.data()?.pinHash || "");
         if (!pinHash) {
-          throw new HttpError(400, "pin_required", "Эхлээд утасны дугаараа баталгаажуулж PIN үүсгэнэ үү.");
+          throw new HttpError(400, "pin_required", "Эхлээд нэвтрэх хаягаа баталгаажуулж PIN үүсгэнэ үү.");
         }
         if (!verifyPinHash(pin, pinHash)) {
-          throw new HttpError(422, "invalid_pin", "Утас эсвэл PIN буруу байна.");
+          throw new HttpError(422, "invalid_pin", "Хаяг эсвэл PIN буруу байна.");
         }
 
         res.json(await issueLogin(contact));
