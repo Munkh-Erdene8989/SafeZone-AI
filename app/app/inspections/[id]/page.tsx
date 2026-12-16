@@ -37,11 +37,11 @@ export default function InspectionDetailPage() {
       }
       await apiPost(`/inspections/${inspection.id}/progress`, { adviceId, done: true, photoPath });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Тэмдэглэж чадсангүй.");
+      setError(err instanceof ApiError ? err.message : "Тэмдэглэхэд алдаа гарлаа. Дахин оролдоно уу.");
     }
   }
 
-  if (!inspection) return <p className="text-muted">Хүсэлт ачаалж байна...</p>;
+  if (!inspection) return <p className="text-muted">Шалгалтыг ачаалж байна...</p>;
 
   const waiting = inspection.status !== "published";
 
@@ -51,7 +51,7 @@ export default function InspectionDetailPage() {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold">{inspection.title}</h1>
-            <p className="mt-1 text-sm text-muted">{inspection.location || "Байршилгүй"}</p>
+            <p className="mt-1 text-sm text-muted">{inspection.location || "Байршил заагаагүй"}</p>
           </div>
           <Badge tone={statusTone(inspection.status)}>{statusLabel[inspection.status]}</Badge>
         </div>
@@ -63,7 +63,7 @@ export default function InspectionDetailPage() {
       {inspection.status === "needs_retake" && (
         <Card>
           <h2 className="font-semibold">Дахин зураг хэрэгтэй</h2>
-          <p className="mt-2 text-sm text-muted">{inspection.retakeReason}</p>
+          <p className="mt-2 text-sm text-muted">{inspection.retakeReason || "Зургаа дахин илгээнэ үү."}</p>
           <Link href={`/app/new?id=${inspection.id}`} className="mt-4 inline-flex rounded-2xl bg-accent px-4 py-3 text-sm font-semibold text-accent-ink">
             Зураг дахин илгээх
           </Link>
@@ -72,9 +72,9 @@ export default function InspectionDetailPage() {
 
       {waiting && inspection.status !== "needs_retake" && (
         <Card>
-          <h2 className="font-semibold">Хянагдаж байна</h2>
+          <h2 className="font-semibold">Хариу хүлээгдэж байна</h2>
           <p className="mt-2 text-sm text-muted">
-            Үнэлгээ болон зөвлөгөө админ баталсны дараа энд харагдана.
+            Мэргэжилтэн шалгаж дууссаны дараа оноо болон зөвлөгөө энд харагдана.
           </p>
         </Card>
       )}
@@ -84,7 +84,7 @@ export default function InspectionDetailPage() {
           <Card>
             <div className="flex items-end justify-between">
               <div>
-                <p className="text-sm text-muted">Баталсан оноо</p>
+                <p className="text-sm text-muted">Таны оноо</p>
                 <p className="text-5xl font-semibold">{inspection.result.score}</p>
               </div>
               <Badge tone={riskTone(inspection.result.riskLevel)}>{riskLabel[inspection.result.riskLevel]}</Badge>
@@ -102,7 +102,7 @@ export default function InspectionDetailPage() {
               <p className="mt-4 text-sm text-muted">Дараагийн шалгалт: {inspection.nextCheckAt}</p>
             )}
             <p className="mt-4 text-xs text-muted">
-              Энэ үр дүн нь мэргэжлийн хяналтын дүгнэлтийн оронд орохгүй, зөвлөмж юм.
+              Энэ үр дүн зөвлөмж бөгөөд мэргэжлийн хяналтын дүгнэлтийг орлохгүй.
             </p>
             <Link href={`/app/inspections/${inspection.id}/report`} className="mt-4 inline-flex text-sm font-semibold text-accent">
               Тайлан харах
@@ -129,7 +129,7 @@ export default function InspectionDetailPage() {
                     ) : (
                       <div className="mt-3 flex flex-wrap gap-2">
                         <Button type="button" onClick={() => markDone(advice.id)}>
-                          Хийгдсэн гэж тэмдэглэх
+                          Хийсэн гэж тэмдэглэх
                         </Button>
                         <label className="inline-flex min-h-12 cursor-pointer items-center rounded-2xl border border-line px-4 text-sm">
                           Зураг хавсаргах

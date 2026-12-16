@@ -27,7 +27,7 @@ export function PhotoGrid({ photos }: { photos: PhotoRef[] }) {
   }, [photos]);
 
   if (!photos.length) {
-    return <p className="text-sm text-muted">Зураг алга.</p>;
+    return <p className="text-sm text-muted">Одоогоор зураг алга.</p>;
   }
 
   return (
@@ -38,7 +38,7 @@ export function PhotoGrid({ photos }: { photos: PhotoRef[] }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={urls[photo.id]} alt={kindLabel[photo.kind]} className="h-40 w-full object-cover" />
           ) : (
-            <div className="grid h-40 place-items-center text-xs text-muted">Ачаалж байна</div>
+            <div className="grid h-40 place-items-center text-xs text-muted">Зураг ачаалж байна</div>
           )}
           <figcaption className="px-3 py-2 text-xs text-muted">{kindLabel[photo.kind]}</figcaption>
         </figure>

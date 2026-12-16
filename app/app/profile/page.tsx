@@ -33,7 +33,7 @@ export default function ProfilePage() {
         router.replace(role === "admin" ? "/admin" : "/app");
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Хадгалж чадсангүй.");
+      setError(err instanceof ApiError ? err.message : "Хадгалж чадсангүй. Дахин оролдоно уу.");
     } finally {
       setLoading(false);
     }
@@ -41,15 +41,15 @@ export default function ProfilePage() {
 
   return (
     <Card>
-      <h1 className="text-2xl font-semibold">Профайл</h1>
-      <p className="mt-2 text-sm text-muted">Нэр, албан тушаал, ажлын байраа бөглөнө үү.</p>
+      <h1 className="text-2xl font-semibold">Миний мэдээлэл</h1>
+      <p className="mt-2 text-sm text-muted">Нэр, албан тушаал, ажлын байраа бөглөөрэй.</p>
       <form className="mt-6 space-y-4" onSubmit={onSubmit}>
         <Field label="Нэр" value={name} onChange={(event) => updateDraft({ name: event.target.value })} required />
         <Field label="Албан тушаал" value={jobTitle} onChange={(event) => updateDraft({ jobTitle: event.target.value })} />
         <Field label="Ажлын байр" value={workplace} onChange={(event) => updateDraft({ workplace: event.target.value })} />
-        <p className="text-sm text-muted">Нэвтрэх хаяг: {profile?.contact}</p>
+        <p className="text-sm text-muted">Нэвтэрч орсон хаяг: {profile?.contact}</p>
         {error && <p className="text-sm text-danger">{error}</p>}
-        {saved && <p className="text-sm text-ok">Хадгаллаа.</p>}
+        {saved && <p className="text-sm text-ok">Мэдээлэл хадгалагдлаа.</p>}
         <Button className="w-full" disabled={loading}>
           {loading ? "Хадгалж байна..." : "Хадгалах"}
         </Button>

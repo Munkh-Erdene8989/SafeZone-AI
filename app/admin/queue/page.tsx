@@ -23,9 +23,9 @@ export default function QueuePage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-semibold">Хяналтын дараалал</h1>
-      <p className="mt-2 mb-6 text-sm text-muted">Хэрэглэгчид очихоос өмнө эндээс шалгана.</p>
-      <InspectionTable items={items} empty="Хянах хүсэлт алга." />
+      <h1 className="text-3xl font-semibold">Хянах шалгалтууд</h1>
+      <p className="mt-2 mb-6 text-sm text-muted">Хэрэглэгчид хариу илгээхээс өмнө эндээс нягтална.</p>
+      <InspectionTable items={items} empty="Одоогоор хянах шалгалт алга." />
     </div>
   );
 }

@@ -2,9 +2,9 @@ import Link from "next/link";
 import { Logo } from "@/components/ui";
 
 const steps = [
-  { title: "Зураг илгээнэ", text: "Тоног төхөөрөмж, орчин, хамгаалах хэрэгслийн зургаа утаснаасаа авч илгээнэ." },
-  { title: "Шинжилгээ хийнэ", text: "Claude зургийг шинжилж оноо, эрсдэл, зөвлөгөөний ноорог гаргана." },
-  { title: "Админ батална", text: "Зөвлөгөө хэрэглэгчид очихоос өмнө админ сонгож, засаж, нэмэлт зөвлөгөө өгнө." },
+  { title: "Зургаа илгээнэ", text: "Тоног төхөөрөмж, орчин, хамгаалах хэрэгслийн зургаа утсаараа аваад илгээнэ." },
+  { title: "Систем шалгана", text: "Илгээсэн зургаас оноо, эрсдэл, зөвлөгөөний ноорог гарна." },
+  { title: "Мэргэжилтэн батална", text: "Зөвлөгөө танд очихын өмнө мэргэжилтэн сонгож, засаж, шаардлагатай бол нэмнэ." },
 ];
 
 export default function HomePage() {
@@ -20,10 +20,10 @@ export default function HomePage() {
       <main className="flex flex-1 flex-col justify-center py-16">
         <p className="text-sm font-semibold tracking-[0.2em] text-accent">ХӨДӨЛМӨРИЙН АЮУЛГҮЙ БАЙДАЛ</p>
         <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-tight md:text-6xl">
-          ХАБ зөвлөгөө аваарай
+          Ажлын байрны зургаа илгээгээд, ХАБ зөвлөгөө аваарай
         </h1>
         <p className="mt-5 max-w-2xl text-lg text-muted">
-          SafeWork нь зураг дээрх эрсдэлийг шинжилж үнэлгээ гаргана. Үр дүн хэрэглэгчид хүрэхээс өмнө админ хянана.
+          Зургаа илгээхэд SafeWork ажлын байрны эрсдэлийг шалгана. Хариу ирэхээс өмнө мэргэжилтэн дахин нягтална.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/login" className="rounded-2xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink">

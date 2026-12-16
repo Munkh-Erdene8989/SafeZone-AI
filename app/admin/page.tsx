@@ -32,15 +32,15 @@ export default function AdminHomePage() {
   const cards = [
     ["Хүлээгдэж буй", stats.pending],
     ["Дахин зураг", stats.retake],
-    ["Өнөөдөр нийтэлсэн", stats.publishedToday],
+    ["Өнөөдөр илгээсэн", stats.publishedToday],
     ["Дундаж оноо", stats.average],
     ["Өндөр эрсдэл", stats.highRisk],
   ] as const;
 
   return (
     <div>
-      <h1 className="text-3xl font-semibold">Админ тойм</h1>
-      <p className="mt-2 text-sm text-muted">Шинжилгээний дараалал, нийтлэлт, эрсдэлийн товч байдал.</p>
+      <h1 className="text-3xl font-semibold">Ерөнхий тойм</h1>
+      <p className="mt-2 text-sm text-muted">Хянах шалгалт, илгээсэн хариу, эрсдэлийн товч байдал.</p>
       <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
         {cards.map(([label, value]) => (
           <Card key={label}>

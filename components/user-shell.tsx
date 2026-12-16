@@ -7,9 +7,9 @@ import { Logo } from "./ui";
 
 const links = [
   { href: "/app", label: "Нүүр" },
-  { href: "/app/new", label: "Шинэ" },
+  { href: "/app/new", label: "Илгээх" },
   { href: "/app/history", label: "Түүх" },
-  { href: "/app/profile", label: "Профайл" },
+  { href: "/app/profile", label: "Миний" },
 ];
 
 export function UserShell({ children }: { children: React.ReactNode }) {
@@ -38,7 +38,7 @@ export function UserShell({ children }: { children: React.ReactNode }) {
           </button>
         </div>
       </header>
-      <p className="mb-4 text-sm text-muted">{profile?.name ? `${profile.name} · ${profile.workplace || "Ажлын байр"}` : "Профайл"}</p>
+      <p className="mb-4 text-sm text-muted">{profile?.name ? `${profile.name} · ${profile.workplace || "Ажлын байр заагаагүй"}` : "Миний мэдээлэл"}</p>
       <main className="flex-1">{children}</main>
       <nav className="no-print fixed inset-x-0 bottom-0 border-t border-line bg-bg/95 px-4 py-3 backdrop-blur">
         <div className="mx-auto grid max-w-3xl grid-cols-4 gap-2">

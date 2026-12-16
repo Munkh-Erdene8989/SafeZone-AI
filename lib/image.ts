@@ -16,7 +16,7 @@ function loadImage(file: File) {
     };
     image.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error("Зургийг уншиж чадсангүй."));
+      reject(new Error("Зургийг уншиж чадсангүй. Өөр зураг сонгоно уу."));
     };
     image.src = url;
   });
@@ -54,7 +54,7 @@ function qualityWarning(image: HTMLImageElement) {
     }
   }
 
-  if (average < 42) return "Зураг хэт бараан байна. Гэрэлтэй газар дахин авбал шинжилгээ илүү тод болно.";
+  if (average < 42) return "Зураг хэт бараан байна. Гэрэлтэй газар дахин авбал илүү тод харагдана.";
   if (variance / Math.max(samples, 1) < 4) return "Зураг бүдэг байж магадгүй. Ойроос, тогтвортой авна уу.";
   return null;
 }
@@ -69,13 +69,13 @@ export async function prepareImage(file: File): Promise<PreparedImage> {
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext("2d");
-  if (!context) throw new Error("Зураг боловсруулж чадсангүй.");
+  if (!context) throw new Error("Зураг боловсруулж чадсангүй. Дахин оролдоно уу.");
   context.drawImage(image, 0, 0, width, height);
 
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((result) => {
       if (result) resolve(result);
-      else reject(new Error("Зураг шахаж чадсангүй."));
+      else reject(new Error("Зураг бэлдэж чадсангүй. Дахин оролдоно уу."));
     }, "image/jpeg", 0.82);
   });
 

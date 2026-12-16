@@ -33,9 +33,9 @@ export default function HistoryPage() {
     <div className="space-y-4">
       <Card>
         <h1 className="text-2xl font-semibold">Түүх</h1>
-        <p className="mt-2 text-sm text-muted">Баталсан шалгалтын онооны өөрчлөлт.</p>
+        <p className="mt-2 text-sm text-muted">Баталсан оноо хэрхэн өөрчлөгдсөнийг эндээс харна.</p>
         <div className="mt-4 flex h-24 items-end gap-2">
-          {trend.length === 0 && <p className="text-sm text-muted">Одоогоор оноо алга.</p>}
+          {trend.length === 0 && <p className="text-sm text-muted">Одоогоор харуулах оноо алга.</p>}
           {trend
             .slice()
             .reverse()
@@ -46,7 +46,7 @@ export default function HistoryPage() {
       </Card>
 
       {items.length === 0 ? (
-        <EmptyState title="Түүх хоосон" text="Админ баталсан үр дүн энд харагдана." />
+        <EmptyState title="Одоогоор түүх алга" text="Мэргэжилтэн баталсан үр дүн энд харагдана." />
       ) : (
         items.map((item) => (
           <Link key={item.id} href={`/app/inspections/${item.id}`}>

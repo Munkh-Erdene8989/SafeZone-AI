@@ -28,7 +28,7 @@ export default function LoginPage() {
       );
       router.push("/login/verify");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Код илгээж чадсангүй.");
+      setError(err instanceof ApiError ? err.message : "Код илгээж чадсангүй. Дахин оролдоно уу.");
     } finally {
       setLoading(false);
     }
@@ -39,7 +39,7 @@ export default function LoginPage() {
       <Logo />
       <Card className="mt-8">
         <h1 className="text-2xl font-semibold">Нэвтрэх</h1>
-        <p className="mt-2 text-sm text-muted">Утасны дугаар эсвэл имэйл рүү нэг удаагийн код илгээнэ.</p>
+        <p className="mt-2 text-sm text-muted">Утасны дугаар эсвэл имэйлээ оруулаарай. Нэг удаагийн код илгээнэ.</p>
         <form className="mt-6 space-y-4" onSubmit={onSubmit}>
           <Field
             label="Утас эсвэл имэйл"
@@ -51,7 +51,7 @@ export default function LoginPage() {
           />
           {error && <p className="text-sm text-danger">{error}</p>}
           <Button className="w-full" disabled={loading}>
-            {loading ? "Илгээж байна..." : "Код авах"}
+            {loading ? "Код илгээж байна..." : "Код авах"}
           </Button>
         </form>
       </Card>

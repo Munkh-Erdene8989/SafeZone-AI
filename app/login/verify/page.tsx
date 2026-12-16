@@ -42,7 +42,7 @@ export default function VerifyPage() {
       if (!result.profileComplete) router.replace("/app/profile");
       else router.replace(role === "admin" ? "/admin" : "/app");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Код шалгаж чадсангүй.");
+      setError(err instanceof ApiError ? err.message : "Код шалгаж чадсангүй. Дахин оролдоно уу.");
     } finally {
       setLoading(false);
     }
@@ -52,9 +52,9 @@ export default function VerifyPage() {
     <div className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5">
       <Logo />
       <Card className="mt-8">
-        <h1 className="text-2xl font-semibold">Код оруулах</h1>
+        <h1 className="text-2xl font-semibold">Ирсэн кодоо оруулаарай</h1>
         <p className="mt-2 text-sm text-muted">
-          {otp ? `${otp.to} руу илгээсэн 6 оронтой кодыг оруулна уу.` : "Эхлээд нэвтрэх хуудаснаас код авна уу."}
+          {otp ? `${otp.to} руу 6 оронтой код илгээлээ.` : "Эхлээд нэвтрэх хуудас руу орж код авна уу."}
         </p>
         {otp?.localCode && (
           <p className="mt-3 rounded-2xl bg-accent/10 px-3 py-2 text-sm text-accent">
@@ -63,7 +63,7 @@ export default function VerifyPage() {
         )}
         <form className="mt-6 space-y-4" onSubmit={onSubmit}>
           <Field
-            label="Баталгаажуулах код"
+            label="6 оронтой код"
             value={code}
             onChange={(event) => setCode(event.target.value)}
             inputMode="numeric"
@@ -72,7 +72,7 @@ export default function VerifyPage() {
           />
           {error && <p className="text-sm text-danger">{error}</p>}
           <Button className="w-full" disabled={loading || !otp}>
-            {loading ? "Шалгаж байна..." : "Нэвтрэх"}
+            {loading ? "Код шалгаж байна..." : "Нэвтрэх"}
           </Button>
         </form>
       </Card>

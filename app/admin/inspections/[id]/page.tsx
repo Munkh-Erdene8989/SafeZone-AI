@@ -85,7 +85,7 @@ export default function AdminInspectionPage() {
         setNextCheckAt(data.inspection.nextCheckAt || "");
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : "Ачаалж чадсангүй.");
+        if (active) setError(err instanceof Error ? err.message : "Шалгалтыг ачаалж чадсангүй. Дахин оролдоно уу.");
       });
     return () => {
       active = false;
@@ -119,10 +119,10 @@ export default function AdminInspectionPage() {
         internalNote,
         nextCheckAt: nextCheckAt || null,
       });
-      setMessage("Хэрэглэгчид нийтэллээ.");
+      setMessage("Хэрэглэгчид хариу илгээлээ.");
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Нийтэлж чадсангүй.");
+      setError(err instanceof ApiError ? err.message : "Хариу илгээж чадсангүй. Дахин оролдоно уу.");
     } finally {
       setLoading(false);
     }
@@ -133,10 +133,10 @@ export default function AdminInspectionPage() {
     setError("");
     try {
       await apiPost(`/admin/inspections/${params.id}/retake`, { reason: retakeReason, internalNote });
-      setMessage("Дахин зураг хүслээ.");
+      setMessage("Хэрэглэгчээс дахин зураг хүслээ.");
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Хүсэлт илгээж чадсангүй.");
+      setError(err instanceof ApiError ? err.message : "Дахин зураг хүсэж чадсангүй. Дахин оролдоно уу.");
     } finally {
       setLoading(false);
     }
@@ -147,16 +147,16 @@ export default function AdminInspectionPage() {
     setError("");
     try {
       await apiPost(`/admin/inspections/${params.id}/reanalyze`);
-      setMessage("Дахин шинжиллээ.");
+      setMessage("Шалгалтыг дахин хийлээ.");
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Дахин шинжилж чадсангүй.");
+      setError(err instanceof ApiError ? err.message : "Дахин шалгаж чадсангүй. Дахин оролдоно уу.");
     } finally {
       setLoading(false);
     }
   }
 
-  if (!inspection) return <p className="text-muted">{error || "Ачаалж байна..."}</p>;
+  if (!inspection) return <p className="text-muted">{error || "Шалгалтыг ачаалж байна..."}</p>;
 
   return (
     <div className="space-y-4">
@@ -164,7 +164,7 @@ export default function AdminInspectionPage() {
         <div>
           <h1 className="text-3xl font-semibold">{inspection.title}</h1>
           <p className="mt-2 text-sm text-muted">
-            {inspection.userName} · {inspection.userContact} · {inspection.location || "Байршилгүй"}
+            {inspection.userName} · {inspection.userContact} · {inspection.location || "Байршил заагаагүй"}
           </p>
         </div>
         <div className="flex gap-2">
@@ -178,7 +178,7 @@ export default function AdminInspectionPage() {
 
       {inspection.photoQualityFlag && (
         <Card>
-          <p className="text-sm text-warn">Зургийн чанар: {inspection.photoQualityFlag}</p>
+          <p className="text-sm text-warn">Зургийн чанар хангалтгүй: {inspection.photoQualityFlag}</p>
         </Card>
       )}
 
@@ -191,7 +191,7 @@ export default function AdminInspectionPage() {
       {priv?.ai && (
         <>
           <Card className="grid gap-4 md:grid-cols-2">
-            <Field label="Баталсан оноо" type="number" min={0} max={100} value={score} onChange={(event) => setScore(Number(event.target.value))} />
+            <Field label="Илгээх оноо" type="number" min={0} max={100} value={score} onChange={(event) => setScore(Number(event.target.value))} />
             <label className="block space-y-2">
               <span className="text-sm font-medium">Эрсдэл</span>
               <select className="min-h-12 w-full rounded-2xl border border-line bg-bg px-4" value={risk} onChange={(event) => setRisk(event.target.value as RiskLevel)}>
@@ -221,7 +221,7 @@ export default function AdminInspectionPage() {
           </Card>
 
           <Card>
-            <h2 className="font-semibold">AI олдвор</h2>
+            <h2 className="font-semibold">Системийн олсон эрсдэл</h2>
             <div className="mt-3 space-y-3">
               {priv.ai.findings.map((finding) => (
                 <article key={finding.id} className="rounded-2xl border border-line p-4">
@@ -234,7 +234,7 @@ export default function AdminInspectionPage() {
 
           <Card>
             <h2 className="font-semibold">Хэрэглэгчид өгөх зөвлөгөө</h2>
-            <p className="mt-1 text-sm text-muted">Сонгосон зөвлөгөөний үгийг засаж болно.</p>
+            <p className="mt-1 text-sm text-muted">Хэрэгтэйг нь сонгоод үгийг нь засаж болно.</p>
             <div className="mt-4 space-y-3">
               {aiAdvice.map((item) => {
                 const current = selected[item.id];
@@ -322,11 +322,11 @@ export default function AdminInspectionPage() {
 
       {inspection.status === "published" && inspection.result && (
         <Card>
-          <h2 className="font-semibold">Биелүүлэлт</h2>
+          <h2 className="font-semibold">Гүйцэтгэл</h2>
           <div className="mt-3 space-y-2 text-sm">
             {inspection.result.advice.map((advice) => (
               <p key={advice.id}>
-                {advice.title}: {inspection.progress?.[advice.id]?.done ? "хийгдсэн" : "хүлээгдэж байна"}
+                {advice.title}: {inspection.progress?.[advice.id]?.done ? "хийсэн" : "хүлээгдэж байна"}
               </p>
             ))}
           </div>
@@ -338,10 +338,10 @@ export default function AdminInspectionPage() {
 
       <div className="flex flex-wrap gap-3">
         <Button type="button" disabled={loading} onClick={publish}>
-          Нийтлэх
+          Хэрэглэгчид илгээх
         </Button>
         <Button type="button" variant="ghost" disabled={loading} onClick={reanalyze}>
-          Дахин шинжлэх
+          Дахин шалгах
         </Button>
         <Button type="button" variant="danger" disabled={loading} onClick={requestRetake}>
           Дахин зураг хүсэх

@@ -22,7 +22,7 @@ export function wesendConfigured(): boolean {
 async function wesendFetch(path: string, body?: unknown, method = "POST") {
   const key = apiKey();
   if (!key) {
-    throw new WeSendError(500, "missing_key", "WeSend түлхүүр тохируулаагүй байна.");
+    throw new WeSendError(500, "missing_key", "Код илгээх тохиргоо дутуу байна.");
   }
 
   const response = await fetch(`${WESEND_BASE}${path}`, {
@@ -44,7 +44,7 @@ async function wesendFetch(path: string, body?: unknown, method = "POST") {
     throw new WeSendError(
       response.status,
       payload.error || "wesend_error",
-      payload.message || "WeSend хүсэлт амжилтгүй боллоо.",
+      payload.message || "Код илгээж чадсангүй. Дахин оролдоно уу.",
     );
   }
 
@@ -87,7 +87,7 @@ export async function sendNotice(contact: string, channel: "sms" | "email", text
   if (channel === "email") {
     await wesendFetch("/email", {
       to: contact,
-      subject: "SafeWork мэдэгдэл",
+      subject: "SafeWork-ийн мэдэгдэл",
       text,
       html: `<p>${text}</p>`,
       from_name: "SafeWork",

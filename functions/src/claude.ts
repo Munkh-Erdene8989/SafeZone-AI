@@ -29,7 +29,7 @@ function extractJson(text: string): unknown {
   const start = raw.indexOf("{");
   const end = raw.lastIndexOf("}");
   if (start === -1 || end === -1) {
-    throw new Error("Claude JSON хариу өгсөнгүй.");
+    throw new Error("Шалгалтын хариу уншигдсангүй.");
   }
   return JSON.parse(raw.slice(start, end + 1));
 }
@@ -48,7 +48,7 @@ function normalizeAnalysis(raw: unknown, photos: PhotoRef[]): AiAnalysis {
         return {
           id: typeof finding.id === "string" ? finding.id : `f${index + 1}`,
           photoId,
-          title: String(finding.title || "Олдвор"),
+          title: String(finding.title || "Олсон эрсдэл"),
           detail: String(finding.detail || ""),
           severity: asSeverity(finding.severity),
         };
@@ -77,7 +77,7 @@ function normalizeAnalysis(raw: unknown, photos: PhotoRef[]): AiAnalysis {
   return {
     score: clampScore(data.score),
     riskLevel: asRisk(data.riskLevel),
-    summary: String(data.summary || "Шинжилгээний дүгнэлт байхгүй."),
+    summary: String(data.summary || "Дүгнэлт хараахан гараагүй."),
     categoryScores: {
       ppe: clampScore(category.ppe),
       equipment: clampScore(category.equipment),
@@ -102,7 +102,7 @@ export function demoAnalysis(photos: PhotoRef[]): AiAnalysis {
     score: 68,
     riskLevel: "medium",
     summary:
-      "Зураг дээр ажлын орчны эмх цэгц дунд зэрэг, зарим хамгаалалт дутуу харагдаж байна. Энэ бол локал туршилтын дүгнэлт.",
+      "Зураг дээр ажлын орчны эмх цэгц дунд зэрэг, зарим хамгаалалт дутуу харагдаж байна. Энэ бол туршилтын дүгнэлт.",
     categoryScores: {
       ppe: 62,
       equipment: 70,
@@ -112,7 +112,7 @@ export function demoAnalysis(photos: PhotoRef[]): AiAnalysis {
     },
     photoQuality: {
       sufficient: true,
-      notes: "Локал орчинд Claude түлхүүргүй тул жишээ шинжилгээ ашиглав.",
+      notes: "Туршилтын орчинд жишээ шалгалт ашиглав.",
     },
     findings: [
       {
@@ -165,7 +165,7 @@ export async function analyzePhotos(input: {
     if (process.env.FUNCTIONS_EMULATOR === "true") {
       return demoAnalysis(input.photos);
     }
-    throw new Error("ANTHROPIC_API_KEY тохируулаагүй байна.");
+    throw new Error("Шалгалтын тохиргоо дутуу байна.");
   }
 
   const client = new Anthropic({ apiKey });

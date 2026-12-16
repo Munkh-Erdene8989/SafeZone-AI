@@ -54,7 +54,7 @@ function NewInspectionForm() {
     event.preventDefault();
     if (!user) return;
     if (!photos.length) {
-      setError("Дор хаяж нэг зураг нэмнэ үү.");
+      setError("Дор хаяж нэг зураг нэмээрэй.");
       return;
     }
     setLoading(true);
@@ -71,7 +71,7 @@ function NewInspectionForm() {
       await apiPost(`/inspections/${inspectionId}/submit`, { photos: uploaded });
       router.replace(`/app/inspections/${inspectionId}`);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Илгээж чадсангүй.");
+      setError(err instanceof ApiError ? err.message : "Илгээхэд алдаа гарлаа. Дахин оролдоно уу.");
     } finally {
       setLoading(false);
     }
@@ -81,7 +81,7 @@ function NewInspectionForm() {
     <form className="space-y-4" onSubmit={onSubmit}>
       <Card>
         <h1 className="text-2xl font-semibold">{existingId ? "Дахин зураг илгээх" : "Шинэ шалгалт"}</h1>
-        <p className="mt-2 text-sm text-muted">Зураг илгээсний дараа шинжилгээ эхэлж, админ хянана.</p>
+        <p className="mt-2 text-sm text-muted">Зургаа илгээсний дараа шалгалт эхэлнэ. Хариу ирэхээс өмнө мэргэжилтэн хянана.</p>
         <ul className="mt-4 space-y-2 text-sm text-muted">
           {photoGuide.map((item) => (
             <li key={item}>• {item}</li>
@@ -91,9 +91,9 @@ function NewInspectionForm() {
 
       {!existingId && (
         <Card className="space-y-4">
-          <Field label="Шалгалтын нэр" value={title} onChange={(event) => setTitle(event.target.value)} required />
+          <Field label="Шалгалтын нэр" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Жишээ: 2-р цехийн өглөөний шалгалт" required />
           <Field label="Байршил" value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Цех, давхар, талбай" />
-          <TextArea label="Тэмдэглэл" value={note} onChange={(event) => setNote(event.target.value)} />
+          <TextArea label="Тэмдэглэл" value={note} onChange={(event) => setNote(event.target.value)} placeholder="Нэмэлт тайлбар байвал бичээрэй" />
         </Card>
       )}
 
@@ -114,7 +114,7 @@ function NewInspectionForm() {
         </label>
         <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-3xl border border-dashed border-line bg-bg px-4 text-center">
           <span className="font-semibold">Зураг авах эсвэл сонгох</span>
-          <span className="mt-1 text-sm text-muted">1-8 зураг, тус бүр шахагдана</span>
+          <span className="mt-1 text-sm text-muted">1-ээс 8 зураг илгээж болно</span>
           <input
             className="hidden"
             type="file"
@@ -146,7 +146,7 @@ function NewInspectionForm() {
 
       {error && <p className="text-sm text-danger">{error}</p>}
       <Button className="w-full" disabled={loading}>
-        {loading ? "Илгээж, шинжилж байна..." : "Илгээх"}
+        {loading ? "Илгээж байна..." : "Илгээх"}
       </Button>
     </form>
   );
@@ -154,7 +154,7 @@ function NewInspectionForm() {
 
 export default function NewInspectionPage() {
   return (
-    <Suspense fallback={<p className="text-muted">Ачаалж байна...</p>}>
+    <Suspense fallback={<p className="text-muted">Түр хүлээнэ үү...</p>}>
       <NewInspectionForm />
     </Suspense>
   );

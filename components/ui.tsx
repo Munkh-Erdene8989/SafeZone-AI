@@ -10,7 +10,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       {!compact && (
         <span>
           <span className="block text-sm font-semibold tracking-wide">SafeWork</span>
-          <span className="block text-xs text-muted">Зураг шинжилгээ</span>
+          <span className="block text-xs text-muted">ХАБ зөвлөгөө</span>
         </span>
       )}
     </Link>

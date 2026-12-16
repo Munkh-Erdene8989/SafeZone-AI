@@ -15,7 +15,7 @@ export class ApiError extends Error {
 
 async function request<T>(path: string, init?: RequestInit, auth = true): Promise<T> {
   if (!baseUrl) {
-    throw new ApiError(500, "missing_api", "Серверийн хаяг тохируулаагүй байна.");
+    throw new ApiError(500, "missing_api", "Системийн тохиргоо дутуу байна.");
   }
 
   const headers = new Headers(init?.headers);
@@ -38,7 +38,7 @@ async function request<T>(path: string, init?: RequestInit, auth = true): Promis
   };
 
   if (!response.ok) {
-    throw new ApiError(response.status, payload.code || "request_failed", payload.error || "Хүсэлт амжилтгүй.");
+    throw new ApiError(response.status, payload.code || "request_failed", payload.error || "Алдаа гарлаа. Дахин оролдоно уу.");
   }
 
   return payload as T;

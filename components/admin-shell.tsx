@@ -7,8 +7,8 @@ import { Logo } from "./ui";
 
 const links = [
   { href: "/admin", label: "Тойм" },
-  { href: "/admin/queue", label: "Дараалал" },
-  { href: "/admin/followups", label: "Биелүүлэлт" },
+  { href: "/admin/queue", label: "Хяналт" },
+  { href: "/admin/followups", label: "Гүйцэтгэл" },
   { href: "/admin/users", label: "Хэрэглэгчид" },
   { href: "/admin/history", label: "Түүх" },
   { href: "/admin/audit", label: "Бүртгэл" },

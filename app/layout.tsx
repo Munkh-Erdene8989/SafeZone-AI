@@ -10,8 +10,8 @@ const noto = Noto_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "SafeWork · ХАБ зураг шинжилгээ",
-  description: "Тоног төхөөрөмж, орчны зургийг шинжилж, админ баталсан зөвлөгөө өгнө.",
+  title: "SafeWork · ХАБ зөвлөгөө",
+  description: "Ажлын байрны зургаа илгээгээд, мэргэжилтэн баталсан ХАБ зөвлөгөө аваарай.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

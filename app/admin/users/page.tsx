@@ -19,13 +19,19 @@ export default function UsersPage() {
   return (
     <div>
       <h1 className="text-3xl font-semibold">Хэрэглэгчид</h1>
+      <p className="mt-2 text-sm text-muted">Системд нэвтэрсэн хүмүүсийн мэдээлэл.</p>
       <div className="mt-6 space-y-3">
+        {users.length === 0 && (
+          <Card>
+            <p className="text-sm text-muted">Одоогоор хэрэглэгч алга.</p>
+          </Card>
+        )}
         {users.map((user) => (
           <Card key={user.uid} className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="font-semibold">{user.name || "Профайл дутуу"}</h2>
+              <h2 className="font-semibold">{user.name || "Мэдээлэл дутуу"}</h2>
               <p className="text-sm text-muted">
-                {user.contact} · {user.jobTitle || "Албан тушаалгүй"} · {user.workplace || "Ажлын байргүй"}
+                {user.contact} · {user.jobTitle || "Албан тушаал заагаагүй"} · {user.workplace || "Ажлын байр заагаагүй"}
               </p>
             </div>
             <Badge tone={user.role === "admin" ? "accent" : "neutral"}>{user.role === "admin" ? "Админ" : "Хэрэглэгч"}</Badge>

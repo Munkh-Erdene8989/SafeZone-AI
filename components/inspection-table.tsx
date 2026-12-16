@@ -33,7 +33,7 @@ export function InspectionTable({
       <Card className="grid gap-3 md:grid-cols-3">
         <input
           className="min-h-12 rounded-2xl border border-line bg-bg px-4"
-          placeholder="Хайх: нэр, утас, гарчиг"
+          placeholder="Нэр, утас, шалгалтын нэрээр хайх"
           value={queryText}
           onChange={(event) => setQueryText(event.target.value)}
         />
@@ -67,7 +67,7 @@ export function InspectionTable({
                 <div>
                   <h2 className="font-semibold">{item.title}</h2>
                   <p className="text-sm text-muted">
-                    {item.userName || "Нэргүй"} · {item.userContact} · {item.createdAt.slice(0, 16).replace("T", " ")}
+                    {item.userName || "Нэр оруулаагүй"} · {item.userContact} · {item.createdAt.slice(0, 16).replace("T", " ")}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">

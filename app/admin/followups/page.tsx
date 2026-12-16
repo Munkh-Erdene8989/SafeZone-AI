@@ -26,12 +26,12 @@ export default function FollowupsPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-semibold">Биелүүлэлт</h1>
-      <p className="mt-2 mb-6 text-sm text-muted">Хэрэглэгчийн хийсэн зөвлөгөө, хавсаргасан зураг.</p>
+      <h1 className="text-3xl font-semibold">Гүйцэтгэл</h1>
+      <p className="mt-2 mb-6 text-sm text-muted">Хэрэглэгч зөвлөгөөг хэрхэн хийсэн, ямар зураг хавсаргасныг харна.</p>
       <div className="space-y-3">
         {items.length === 0 && (
           <Card>
-            <p className="text-sm text-muted">Биелүүлэлт алга.</p>
+            <p className="text-sm text-muted">Одоогоор хийсэн зөвлөгөө алга.</p>
           </Card>
         )}
         {items.map((item) => {
@@ -59,7 +59,7 @@ export default function FollowupsPage() {
                     className="rounded-2xl border border-line px-3 py-2 text-sm"
                     onClick={() => apiPost(`/admin/inspections/${item.id}/close-followup`)}
                   >
-                    Хаах
+                    Дуусгах
                   </button>
                 </div>
               </div>

@@ -34,7 +34,7 @@ export function RequireAuth({
 
   return (
     <>
-      {blocked && <div className="grid min-h-screen place-items-center text-muted">Ачаалж байна...</div>}
+      {blocked && <div className="grid min-h-screen place-items-center text-muted">Түр хүлээнэ үү...</div>}
       <div className={blocked ? "hidden" : undefined}>{children}</div>
     </>
   );

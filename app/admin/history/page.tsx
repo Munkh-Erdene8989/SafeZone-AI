@@ -23,9 +23,9 @@ export default function AdminHistoryPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-semibold">Нийтэлсэн түүх</h1>
-      <p className="mt-2 mb-6 text-sm text-muted">Хэрэглэгчид хүрсэн үр дүн.</p>
-      <InspectionTable items={items} empty="Нийтэлсэн шалгалт алга." />
+      <h1 className="text-3xl font-semibold">Илгээсэн хариу</h1>
+      <p className="mt-2 mb-6 text-sm text-muted">Хэрэглэгчид хүрсэн үр дүн энд харагдана.</p>
+      <InspectionTable items={items} empty="Одоогоор илгээсэн шалгалт алга." />
     </div>
   );
 }

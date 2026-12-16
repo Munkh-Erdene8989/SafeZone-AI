@@ -21,7 +21,7 @@ export default function ReportPage() {
   }, [params.id]);
 
   if (!inspection?.result) {
-    return <p className="text-muted">Тайлан бэлэн болоогүй байна.</p>;
+    return <p className="text-muted">Энэ шалгалтын тайлан хараахан бэлэн болоогүй байна.</p>;
   }
 
   return (
@@ -32,10 +32,10 @@ export default function ReportPage() {
         </Button>
       </div>
       <Card>
-        <p className="text-sm text-accent">SafeWork тайлан</p>
+        <p className="text-sm text-accent">SafeWork-ийн тайлан</p>
         <h1 className="mt-2 text-3xl font-semibold">{inspection.title}</h1>
         <p className="mt-2 text-sm text-muted">
-          {inspection.userName} · {inspection.location || "Байршилгүй"} · {inspection.publishedAt?.slice(0, 10)}
+          {inspection.userName} · {inspection.location || "Байршил заагаагүй"} · {inspection.publishedAt?.slice(0, 10)}
         </p>
         <p className="mt-6 text-5xl font-semibold">{inspection.result.score}</p>
         <p className="mt-2 text-sm">Эрсдэл: {riskLabel[inspection.result.riskLevel]}</p>
@@ -51,7 +51,7 @@ export default function ReportPage() {
       </Card>
       <PhotoGrid photos={inspection.photos} />
       <Card>
-        <h2 className="font-semibold">Баталсан зөвлөгөө</h2>
+        <h2 className="font-semibold">Өгсөн зөвлөгөө</h2>
         <ol className="mt-4 space-y-3">
           {inspection.result.advice.map((advice) => (
             <li key={advice.id}>
@@ -63,7 +63,7 @@ export default function ReportPage() {
           ))}
         </ol>
         <p className="mt-6 text-xs text-muted">
-          Энэ тайлан нь мэргэжлийн хяналтын дүгнэлтийн оронд орохгүй, зөвлөмж юм.
+          Энэ тайлан зөвлөмж бөгөөд мэргэжлийн хяналтын дүгнэлтийг орлохгүй.
         </p>
       </Card>
     </div>

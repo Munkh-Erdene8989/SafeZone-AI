@@ -50,7 +50,7 @@ function normalizeContact(raw: string): { contact: string; channel: "sms" | "ema
   if (value.includes("@")) {
     const email = value.toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      throw new HttpError(400, "invalid_contact", "Имэйл хаяг буруу байна.");
+      throw new HttpError(400, "invalid_contact", "Имэйл хаягаа шалгана уу.");
     }
     return { contact: email, channel: "email" };
   }
@@ -58,7 +58,7 @@ function normalizeContact(raw: string): { contact: string; channel: "sms" | "ema
   const digits = value.replace(/\D/g, "");
   const phone = digits.startsWith("976") && digits.length === 11 ? digits.slice(3) : digits;
   if (!/^\d{8}$/.test(phone)) {
-    throw new HttpError(400, "invalid_contact", "Утасны дугаар 8 оронтой байна.");
+    throw new HttpError(400, "invalid_contact", "Утасны дугаар 8 оронтой байх ёстой.");
   }
   return { contact: phone, channel: "sms" };
 }
@@ -83,7 +83,7 @@ async function readBody(req: { body?: unknown; rawBody?: Buffer }) {
     try {
       return JSON.parse(req.rawBody.toString("utf8")) as Record<string, unknown>;
     } catch {
-      throw new HttpError(400, "invalid_json", "Хүсэлтийн өгөгдөл буруу байна.");
+      throw new HttpError(400, "invalid_json", "Илгээсэн мэдээлэл буруу байна. Дахин оролдоно уу.");
     }
   }
   return {};
@@ -96,14 +96,14 @@ async function requireUser(req: { headers: { authorization?: string } }) {
   try {
     return await getAuth().verifyIdToken(token);
   } catch {
-    throw new HttpError(401, "unauthenticated", "Нэвтрэлт хүчингүй байна.");
+    throw new HttpError(401, "unauthenticated", "Нэвтрэлтийн хугацаа дууссан. Дахин нэвтэрнэ үү.");
   }
 }
 
 async function requireAdmin(req: { headers: { authorization?: string } }) {
   const decoded = await requireUser(req);
   if (decoded.admin !== true) {
-    throw new HttpError(403, "forbidden", "Админ эрх шаардлагатай.");
+    throw new HttpError(403, "forbidden", "Энэ хэсэгт хандах эрхгүй.");
   }
   return decoded;
 }
@@ -129,7 +129,7 @@ async function enforceRateLimit(key: string, limit: number, windowMs: number) {
       return;
     }
     if ((current.count || 0) >= limit) {
-      throw new HttpError(429, "rate_limited", "Хэт олон оролдлого хийлээ. Түр хүлээнэ үү.");
+      throw new HttpError(429, "rate_limited", "Хэт олон удаа оролдлоо. Түр хүлээгээд дахин оролдоно уу.");
     }
     tx.update(ref, { count: (current.count || 0) + 1 });
   });
@@ -160,10 +160,10 @@ async function downloadPhoto(path: string) {
 async function runAnalysis(inspectionId: string) {
   const ref = db.collection("inspections").doc(inspectionId);
   const snap = await ref.get();
-  if (!snap.exists) throw new HttpError(404, "not_found", "Хүсэлт олдсонгүй.");
+  if (!snap.exists) throw new HttpError(404, "not_found", "Шалгалт олдсонгүй.");
   const inspection = snap.data()!;
   const photos = (inspection.photos || []) as PhotoRef[];
-  if (!photos.length) throw new HttpError(400, "no_photos", "Зураг байхгүй байна.");
+  if (!photos.length) throw new HttpError(400, "no_photos", "Шалгах зураг алга.");
 
   await ref.update({ status: "analyzing" satisfies InspectionStatus, updatedAt: nowIso() });
 
@@ -197,11 +197,11 @@ async function runAnalysis(inspectionId: string) {
     await ref.update({
       status: "pending_review" satisfies InspectionStatus,
       aiRiskHint: analysis.riskLevel,
-      photoQualityFlag: analysis.photoQuality.sufficient ? null : analysis.photoQuality.notes || "Зураг хангалтгүй",
+      photoQualityFlag: analysis.photoQuality.sufficient ? null : analysis.photoQuality.notes || "Зураг хангалтгүй байна",
       updatedAt: nowIso(),
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Шинжилгээ амжилтгүй.";
+    const message = error instanceof Error ? error.message : "Шалгалт амжилтгүй боллоо.";
     await db.collection("inspectionPrivate").doc(inspectionId).set(
       { analysisError: message, updatedAt: nowIso() },
       { merge: true },
@@ -241,13 +241,13 @@ function sanitizeAdvice(items: unknown, sourceFallback: AdviceItem["source"]): A
 
 function clampScore(value: unknown) {
   const number = typeof value === "number" ? value : Number(value);
-  if (!Number.isFinite(number)) throw new HttpError(400, "invalid_score", "Оноо буруу байна.");
+  if (!Number.isFinite(number)) throw new HttpError(400, "invalid_score", "Оноог зөв оруулна уу.");
   return Math.max(0, Math.min(100, Math.round(number)));
 }
 
 function asRisk(value: unknown): RiskLevel {
   if (value === "low" || value === "medium" || value === "high" || value === "critical") return value;
-  throw new HttpError(400, "invalid_risk", "Эрсдэлийн түвшин буруу байна.");
+  throw new HttpError(400, "invalid_risk", "Эрсдэлийн түвшинг зөв сонгоно уу.");
 }
 
 export const api = onRequest(
@@ -276,7 +276,7 @@ export const api = onRequest(
 
         if (!wesendConfigured()) {
           if (process.env.FUNCTIONS_EMULATOR !== "true") {
-            throw new HttpError(500, "missing_key", "WeSend түлхүүр тохируулаагүй байна.");
+            throw new HttpError(500, "missing_key", "Код илгээх тохиргоо дутуу байна.");
           }
           const verificationId = `local_${Date.now()}`;
           await db.collection("otpSessions").doc(verificationId).set({
@@ -317,26 +317,26 @@ export const api = onRequest(
         const verificationId = String(body.verificationId || "");
         const code = String(body.code || "").trim();
         if (!verificationId || !code) {
-          throw new HttpError(400, "invalid_request", "Код болон баталгаажуулалтын дугаар хэрэгтэй.");
+          throw new HttpError(400, "invalid_request", "Кодоо дахин авна уу.");
         }
 
         const sessionRef = db.collection("otpSessions").doc(verificationId);
         const sessionSnap = await sessionRef.get();
-        if (!sessionSnap.exists) throw new HttpError(404, "not_found", "Баталгаажуулалт олдсонгүй.");
+        if (!sessionSnap.exists) throw new HttpError(404, "not_found", "Энэ код хүчингүй болсон. Шинэ код авна уу.");
         const session = sessionSnap.data()!;
-        if (session.consumed) throw new HttpError(400, "already_used", "Энэ код аль хэдийн ашиглагдсан.");
+        if (session.consumed) throw new HttpError(400, "already_used", "Энэ кодыг аль хэдийн ашигласан. Шинэ код авна уу.");
         if (Number(session.expiresAt) < Date.now()) {
-          throw new HttpError(410, "expired", "Кодын хугацаа дууссан.");
+          throw new HttpError(410, "expired", "Кодын хугацаа дууссан. Шинэ код авна уу.");
         }
 
         if (session.local) {
           if (process.env.FUNCTIONS_EMULATOR !== "true" || code !== "000000") {
-            throw new HttpError(422, "invalid_code", "Код буруу байна.");
+            throw new HttpError(422, "invalid_code", "Код буруу байна. Дахин шалгана уу.");
           }
         } else {
           const checked = await checkVerification(verificationId, code);
           if (checked.status !== "approved") {
-            throw new HttpError(422, "invalid_code", "Код буруу байна.");
+            throw new HttpError(422, "invalid_code", "Код буруу байна. Дахин шалгана уу.");
           }
         }
 
@@ -393,7 +393,7 @@ export const api = onRequest(
         const name = String(body.name || "").trim().slice(0, 80);
         const jobTitle = String(body.jobTitle || "").trim().slice(0, 80);
         const workplace = String(body.workplace || "").trim().slice(0, 120);
-        if (name.length < 2) throw new HttpError(400, "invalid_profile", "Нэрээ оруулна уу.");
+        if (name.length < 2) throw new HttpError(400, "invalid_profile", "Нэрээ бүтнээр нь оруулна уу.");
         await db.collection("users").doc(user.uid).update({
           name,
           jobTitle,
@@ -409,14 +409,14 @@ export const api = onRequest(
         const user = await requireUser(req);
         const profile = await loadProfile(user.uid);
         if (!profile.profileComplete) {
-          throw new HttpError(400, "profile_required", "Эхлээд профайлаа бөглөнө үү.");
+          throw new HttpError(400, "profile_required", "Эхлээд хувийн мэдээллээ бөглөнө үү.");
         }
         await enforceRateLimit(`inspect_${user.uid}`, 20, 24 * 60 * 60 * 1000);
 
         const title = String(body.title || "").trim().slice(0, 120);
         const location = String(body.location || "").trim().slice(0, 120);
         const note = String(body.note || "").trim().slice(0, 800);
-        if (!title) throw new HttpError(400, "invalid_title", "Шалгалтын нэр оруулна уу.");
+        if (!title) throw new HttpError(400, "invalid_title", "Шалгалтын нэрээ оруулна уу.");
 
         const ref = db.collection("inspections").doc();
         await ref.set({
@@ -458,18 +458,18 @@ export const api = onRequest(
         const action = inspectionMatch[2];
         const ref = db.collection("inspections").doc(inspectionId);
         const snap = await ref.get();
-        if (!snap.exists) throw new HttpError(404, "not_found", "Хүсэлт олдсонгүй.");
+        if (!snap.exists) throw new HttpError(404, "not_found", "Шалгалт олдсонгүй.");
         const inspection = snap.data()!;
         if (inspection.userId !== user.uid && user.admin !== true) {
-          throw new HttpError(403, "forbidden", "Энэ хүсэлтэд хандах эрхгүй.");
+          throw new HttpError(403, "forbidden", "Энэ шалгалтыг харах эрхгүй.");
         }
 
         if (action === "submit") {
           if (inspection.userId !== user.uid) {
-            throw new HttpError(403, "forbidden", "Зөвхөн эзэмшигч илгээнэ.");
+            throw new HttpError(403, "forbidden", "Зөвхөн илгээсэн хүн дахин илгээж болно.");
           }
           if (!["draft", "needs_retake", "failed"].includes(inspection.status)) {
-            throw new HttpError(400, "invalid_status", "Энэ хүсэлтийг дахин илгээх боломжгүй.");
+            throw new HttpError(400, "invalid_status", "Энэ шалгалтыг дахин илгээх боломжгүй.");
           }
           const photosRaw = Array.isArray(body.photos) ? body.photos : [];
           if (photosRaw.length < 1 || photosRaw.length > 8) {
@@ -481,10 +481,10 @@ export const api = onRequest(
             const photoPath = String(photo.path || "");
             const prefix = `inspections/${user.uid}/${inspectionId}/`;
             if (!photoPath.startsWith(prefix) || photoPath.includes("..")) {
-              throw new HttpError(400, "invalid_path", "Зургийн зам буруу байна.");
+              throw new HttpError(400, "invalid_path", "Зургийг илгээхэд алдаа гарлаа. Дахин оролдоно уу.");
             }
             if (!PHOTO_KINDS.includes(kind as PhotoKind)) {
-              throw new HttpError(400, "invalid_kind", "Зургийн төрөл буруу байна.");
+              throw new HttpError(400, "invalid_kind", "Зургийн төрлийг зөв сонгоно уу.");
             }
             return {
               id: typeof photo.id === "string" ? photo.id : `p${index + 1}`,
@@ -513,7 +513,7 @@ export const api = onRequest(
 
         if (action === "progress") {
           if (inspection.status !== "published") {
-            throw new HttpError(400, "invalid_status", "Нийтлэгдсэн зөвлөгөөг л тэмдэглэнэ.");
+            throw new HttpError(400, "invalid_status", "Зөвхөн ирсэн зөвлөгөөг тэмдэглэж болно.");
           }
           const adviceId = String(body.adviceId || "");
           const advice = ((inspection.result as PublishedResult | null)?.advice || []) as AdviceItem[];
@@ -524,7 +524,7 @@ export const api = onRequest(
           if (photoPath) {
             const prefix = `inspections/${inspection.userId}/${inspectionId}/`;
             if (!photoPath.startsWith(prefix)) {
-              throw new HttpError(400, "invalid_path", "Зургийн зам буруу байна.");
+              throw new HttpError(400, "invalid_path", "Зургийг илгээхэд алдаа гарлаа. Дахин оролдоно уу.");
             }
           }
           const progress = { ...(inspection.progress || {}) } as Record<string, ProgressEntry>;
@@ -552,7 +552,7 @@ export const api = onRequest(
           db.collection("inspections").doc(inspectionId).get(),
           db.collection("inspectionPrivate").doc(inspectionId).get(),
         ]);
-        if (!inspectionSnap.exists) throw new HttpError(404, "not_found", "Хүсэлт олдсонгүй.");
+        if (!inspectionSnap.exists) throw new HttpError(404, "not_found", "Шалгалт олдсонгүй.");
         res.json({
           inspection: publicInspection(inspectionId, inspectionSnap.data()!),
           private: privateSnap.data() || null,
@@ -567,19 +567,19 @@ export const api = onRequest(
         const action = adminMatch[2];
         const ref = db.collection("inspections").doc(inspectionId);
         const snap = await ref.get();
-        if (!snap.exists) throw new HttpError(404, "not_found", "Хүсэлт олдсонгүй.");
+        if (!snap.exists) throw new HttpError(404, "not_found", "Шалгалт олдсонгүй.");
         const inspection = snap.data()!;
 
         if (action === "reanalyze") {
           if (!["failed", "pending_review", "analyzing"].includes(inspection.status)) {
-            throw new HttpError(400, "invalid_status", "Энэ хүсэлтийг дахин шинжлэх боломжгүй.");
+            throw new HttpError(400, "invalid_status", "Энэ шалгалтыг дахин шалгах боломжгүй.");
           }
           try {
             await runAnalysis(inspectionId);
           } catch (error) {
             console.error(error);
           }
-          await writeAudit("reanalyze", admin.uid, inspectionId, "Дахин шинжилгээ");
+          await writeAudit("reanalyze", admin.uid, inspectionId, "Шалгалтыг дахин хийсэн");
           const updated = await ref.get();
           res.json(publicInspection(inspectionId, updated.data()!));
           return;
@@ -587,7 +587,7 @@ export const api = onRequest(
 
         if (action === "retake") {
           const reason = String(body.reason || "").trim().slice(0, 400);
-          if (reason.length < 4) throw new HttpError(400, "invalid_reason", "Дахин авах шалтгаан бичнэ үү.");
+          if (reason.length < 4) throw new HttpError(400, "invalid_reason", "Дахин авах шалтгаанаа бичнэ үү.");
           await ref.update({
             status: "needs_retake" satisfies InspectionStatus,
             retakeReason: reason,
@@ -600,8 +600,8 @@ export const api = onRequest(
           await writeAudit("retake", admin.uid, inspectionId, reason);
           await notifyUser(
             inspection.userId,
-            "SafeWork: Zurag hureltssengui. App ruu orj dahin ilgeene uu.",
-            "SafeWork: Зураг хангалтгүй байна. Апп руу орж дахин илгээнэ үү.",
+            "SafeWork: Zurag hureltssengui baina. App ruu orj shine zurag ilgeene uu.",
+            "SafeWork: Зураг хангалтгүй байна. Апп руу орж шинэ зураг илгээнэ үү.",
           );
           res.json({ ok: true });
           return;
@@ -609,7 +609,7 @@ export const api = onRequest(
 
         if (action === "publish") {
           if (!["pending_review", "failed"].includes(inspection.status) && inspection.status !== "published") {
-            throw new HttpError(400, "invalid_status", "Энэ хүсэлтийг нийтлэх боломжгүй.");
+            throw new HttpError(400, "invalid_status", "Энэ шалгалтыг илгээх боломжгүй.");
           }
           const privateSnap = await db.collection("inspectionPrivate").doc(inspectionId).get();
           const ai = (privateSnap.data()?.ai || null) as AiAnalysis | null;
@@ -620,7 +620,7 @@ export const api = onRequest(
             source: "admin" as const,
           }));
           const advice = [...selected, ...extra];
-          if (!advice.length) throw new HttpError(400, "advice_required", "Дор хаяж нэг зөвлөгөө сонгоно уу.");
+          if (!advice.length) throw new HttpError(400, "advice_required", "Дор хаяж нэг зөвлөгөө сонгоорой.");
 
           const categoryScores = (body.categoryScores || ai?.categoryScores || {
             ppe: 0,
@@ -664,11 +664,11 @@ export const api = onRequest(
             },
             { merge: true },
           );
-          await writeAudit("publish", admin.uid, inspectionId, `Оноо ${result.score}, зөвлөгөө ${advice.length}`);
+          await writeAudit("publish", admin.uid, inspectionId, `Оноо ${result.score}, зөвлөгөө ${advice.length} ширхэг`);
           await notifyUser(
             inspection.userId,
-            "SafeWork: Shalgaltiin ur dun belen bolloo. App ruu orj uzne uu.",
-            "SafeWork: Шалгалтын үр дүн бэлэн боллоо. Апп руу орж үзнэ үү.",
+            "SafeWork: Shalgaltiin hariu belen bolloo. App ruu orj uzne uu.",
+            "SafeWork: Шалгалтын хариу бэлэн боллоо. Апп руу орж үзнэ үү.",
           );
           res.json({ ok: true });
           return;
@@ -679,7 +679,7 @@ export const api = onRequest(
             followUpStatus: "closed" satisfies FollowUpStatus,
             updatedAt: nowIso(),
           });
-          await writeAudit("close_followup", admin.uid, inspectionId, "Биелүүлэлтийг хаалаа");
+          await writeAudit("close_followup", admin.uid, inspectionId, "Гүйцэтгэлийг дуусгасан");
           res.json({ ok: true });
           return;
         }
@@ -689,7 +689,7 @@ export const api = onRequest(
         const admin = await requireAdmin(req);
         const sourceId = String(body.inspectionId || "");
         const source = await db.collection("inspections").doc(sourceId).get();
-        if (!source.exists) throw new HttpError(404, "not_found", "Хүсэлт олдсонгүй.");
+        if (!source.exists) throw new HttpError(404, "not_found", "Шалгалт олдсонгүй.");
         const data = source.data()!;
         const ref = db.collection("inspections").doc();
         await ref.set({
@@ -698,10 +698,10 @@ export const api = onRequest(
           userContact: data.userContact,
           title: `${data.title} — дахин шалгалт`,
           location: data.location || "",
-          note: "Админ дахин шалгалт нээсэн.",
+          note: "Дахин шалгалт нээгдлээ.",
           photos: [],
           status: "needs_retake" satisfies InspectionStatus,
-          retakeReason: "Өмнөх зөвлөгөөний дараа дахин зураг илгээнэ үү.",
+          retakeReason: "Өмнөх зөвлөгөөг хийсний дараа дахин зураг илгээнэ үү.",
           photoQualityFlag: null,
           aiRiskHint: null,
           result: null,
@@ -722,7 +722,7 @@ export const api = onRequest(
           createdAt: nowIso(),
         });
         await source.ref.update({ followUpStatus: "closed", updatedAt: nowIso() });
-        await writeAudit("reopen", admin.uid, ref.id, `Эх хүсэлт ${sourceId}`);
+        await writeAudit("reopen", admin.uid, ref.id, `Өмнөх шалгалт ${sourceId}`);
         await notifyUser(
           data.userId,
           "SafeWork: Dahin shalgalt neegdlee. App ruu orj zurag ilgeene uu.",
@@ -732,7 +732,7 @@ export const api = onRequest(
         return;
       }
 
-      throw new HttpError(404, "not_found", "Хаяг олдсонгүй.");
+      throw new HttpError(404, "not_found", "Энэ хуудас олдсонгүй.");
     } catch (error) {
       if (error instanceof HttpError) {
         res.status(error.status).json({ error: error.message, code: error.code });
@@ -741,12 +741,12 @@ export const api = onRequest(
       if (error instanceof WeSendError) {
         const message =
           error.code === "invalid_code"
-            ? "Код буруу байна."
+            ? "Код буруу байна. Дахин шалгана уу."
             : error.code === "verification_expired"
-              ? "Кодын хугацаа дууссан."
+              ? "Кодын хугацаа дууссан. Шинэ код авна уу."
               : error.code === "max_attempts_reached"
                 ? "Оролдлого хэтэрсэн. Шинэ код авна уу."
-                : "Баталгаажуулалт амжилтгүй боллоо.";
+                : "Код шалгаж чадсангүй. Дахин оролдоно уу.";
         res.status(error.status >= 400 && error.status < 600 ? error.status : 400).json({
           error: message,
           code: error.code,
@@ -754,7 +754,7 @@ export const api = onRequest(
         return;
       }
       console.error(error);
-      res.status(500).json({ error: "Серверийн алдаа гарлаа.", code: "internal" });
+      res.status(500).json({ error: "Серверийн алдаа гарлаа. Түр хүлээгээд дахин оролдоно уу.", code: "internal" });
     }
   },
 );

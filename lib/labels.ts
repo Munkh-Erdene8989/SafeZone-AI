@@ -8,11 +8,11 @@ import type {
 
 export const statusLabel: Record<InspectionStatus, string> = {
   draft: "Ноорог",
-  analyzing: "Шинжилж байна",
+  analyzing: "Шалгаж байна",
   pending_review: "Хянагдаж байна",
   needs_retake: "Дахин зураг хэрэгтэй",
-  published: "Үр дүн гарсан",
-  failed: "Шинжилгээ амжилтгүй",
+  published: "Хариу ирсэн",
+  failed: "Шалгалт бүтсэнгүй",
 };
 
 export const riskLabel: Record<RiskLevel, string> = {
@@ -37,8 +37,8 @@ export const kindLabel: Record<PhotoKind, string> = {
 export const followUpLabel: Record<FollowUpStatus, string> = {
   none: "Эхлээгүй",
   in_progress: "Хийгдэж байна",
-  submitted: "Биелүүлсэн",
-  closed: "Хаасан",
+  submitted: "Бүгдийг хийсэн",
+  closed: "Дууссан",
 };
 
 export const categoryLabel = {
@@ -50,9 +50,9 @@ export const categoryLabel = {
 } as const;
 
 export const photoGuide = [
-  "Ажлын бүсийн ерөнхий байдал, гарц, явган зам",
-  "Тоног төхөөрөмжийн хамгаалалт, унтраалга, кабель",
-  "Хамгаалалтын малгай, бээлий, гутал, нүдний шил",
-  "Гал унтраагуур, цахилгаан самбар, анхааруулах тэмдэг",
-  "Шал, асгаралт, эмх цэгц, гэрэлтүүлэг",
+  "Ажлын бүсийн ерөнхий байдал, гарц, явган замыг харуулаарай",
+  "Тоног төхөөрөмжийн хамгаалалт, унтраалга, кабелийг тод авна уу",
+  "Хамгаалалтын малгай, бээлий, гутал, нүдний шил харагдахаар авна уу",
+  "Гал унтраагуур, цахилгаан самбар, анхааруулах тэмдгийг оруулаарай",
+  "Шал, асгаралт, эмх цэгц, гэрэлтүүлгийг харуулаарай",
 ];
