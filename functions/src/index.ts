@@ -380,7 +380,10 @@ async function runAnalysis(inspectionId: string) {
       updatedAt: nowIso(),
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Шалгалт амжилтгүй боллоо.";
+    const rawMessage = error instanceof Error ? error.message : "Шалгалт амжилтгүй боллоо.";
+    const message = /JSON|Unexpected|Expected ','|Unterminated/i.test(rawMessage)
+      ? "Шалгалтын хариу уншигдсангүй. Дахин шалгана уу."
+      : rawMessage;
     await db.collection("inspectionPrivate").doc(inspectionId).set(
       { analysisError: message, updatedAt: nowIso() },
       { merge: true },
@@ -432,7 +435,7 @@ function asRisk(value: unknown): RiskLevel {
 export const api = onRequest(
   {
     cors: true,
-    timeoutSeconds: 180,
+    timeoutSeconds: 300,
     memory: "1GiB",
     secrets: process.env.FUNCTIONS_EMULATOR === "true" ? [] : [wesendApiKey, anthropicApiKey],
     invoker: "public",
