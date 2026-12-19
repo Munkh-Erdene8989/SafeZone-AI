@@ -37,10 +37,15 @@ async function request<T>(path: string, init?: RequestInit, auth = true): Promis
     headers.set("Authorization", `Bearer ${await user.getIdToken()}`);
   }
 
-  const response = await fetch(`${baseUrl}${path}`, {
-    ...init,
-    headers,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl}${path}`, {
+      ...init,
+      headers,
+    });
+  } catch {
+    throw new ApiError(0, "network", "Сервертэй холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.");
+  }
 
   const payload = (await response.json().catch(() => ({}))) as {
     error?: string;

@@ -2,81 +2,96 @@
 
 import { ClipboardEvent, KeyboardEvent, useRef } from "react";
 
+function onlyDigits(value: string, length: number, stripCountryCode = false) {
+  let digits = value.replace(/\D/g, "");
+  if (stripCountryCode && digits.startsWith("976") && digits.length > length) {
+    digits = digits.slice(3);
+  }
+  return digits.slice(0, length);
+}
+
 export function DigitBoxes({
   length,
   value,
   onChange,
   label,
   autoComplete,
+  prefix,
+  stripCountryCode = false,
 }: {
   length: number;
   value: string;
   onChange: (value: string) => void;
   label: string;
   autoComplete?: string;
+  prefix?: string;
+  stripCountryCode?: boolean;
 }) {
-  const refs = useRef<Array<HTMLInputElement | null>>([]);
-  const digits = value.replace(/\D/g, "").slice(0, length).split("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const digits = onlyDigits(value, length, stripCountryCode);
+  const activeIndex = Math.min(digits.length, length - 1);
 
-  function setDigit(index: number, digit: string) {
-    const next = Array.from({ length }, (_, i) => digits[i] || "");
-    next[index] = digit;
-    onChange(next.join("").slice(0, length));
-  }
-
-  function onKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "Backspace") {
-      event.preventDefault();
-      if (digits[index]) {
-        setDigit(index, "");
-        return;
-      }
-      if (index > 0) {
-        setDigit(index - 1, "");
-        refs.current[index - 1]?.focus();
-      }
-      return;
-    }
-    if (event.key === "ArrowLeft" && index > 0) {
-      refs.current[index - 1]?.focus();
-    }
-    if (event.key === "ArrowRight" && index < length - 1) {
-      refs.current[index + 1]?.focus();
-    }
+  function commit(next: string) {
+    onChange(onlyDigits(next, length, stripCountryCode));
   }
 
   function onPaste(event: ClipboardEvent<HTMLInputElement>) {
     event.preventDefault();
-    const pasted = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, length);
-    onChange(pasted);
-    refs.current[Math.min(pasted.length, length - 1)]?.focus();
+    commit(event.clipboardData.getData("text"));
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Backspace" && !digits) {
+      event.preventDefault();
+    }
   }
 
   return (
     <fieldset className="space-y-2">
       <legend className="text-sm font-medium">{label}</legend>
-      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${length}, minmax(0, 1fr))` }}>
-        {Array.from({ length }, (_, index) => (
+      <div className="flex items-center gap-2">
+        {prefix && (
+          <span className="grid min-h-14 shrink-0 place-items-center rounded-2xl border border-line bg-soft px-3 text-sm font-semibold text-muted">
+            {prefix}
+          </span>
+        )}
+        <div
+          className="relative min-h-14 flex-1 cursor-text"
+          onClick={() => inputRef.current?.focus()}
+        >
           <input
-            key={index}
-            ref={(node) => {
-              refs.current[index] = node;
-            }}
-            className="min-h-12 w-full rounded-2xl border border-line bg-bg text-center text-lg font-semibold text-ink outline-none ring-accent/40 focus:ring-2"
+            ref={inputRef}
+            className="absolute inset-0 z-10 h-full w-full cursor-text bg-transparent text-transparent caret-transparent outline-none"
             inputMode="numeric"
-            autoComplete={index === 0 ? autoComplete : "off"}
-            maxLength={1}
-            value={digits[index] || ""}
-            aria-label={`${label} ${index + 1}`}
+            autoComplete={autoComplete}
+            maxLength={stripCountryCode ? 16 : length}
+            value={digits}
+            aria-label={label}
             onPaste={onPaste}
-            onKeyDown={(event) => onKeyDown(index, event)}
-            onChange={(event) => {
-              const digit = event.target.value.replace(/\D/g, "").slice(-1);
-              setDigit(index, digit);
-              if (digit && index < length - 1) refs.current[index + 1]?.focus();
-            }}
+            onKeyDown={onKeyDown}
+            onChange={(event) => commit(event.target.value)}
           />
-        ))}
+          <div
+            className="grid gap-1.5"
+            style={{ gridTemplateColumns: `repeat(${length}, minmax(0, 1fr))` }}
+            aria-hidden
+          >
+            {Array.from({ length }, (_, index) => {
+              const filled = Boolean(digits[index]);
+              const active = index === activeIndex;
+              return (
+                <span
+                  key={index}
+                  className={`grid min-h-14 place-items-center rounded-2xl border text-lg font-semibold ${
+                    active ? "border-accent bg-accent/10 text-ink ring-2 ring-accent/30" : "border-line bg-bg text-ink"
+                  } ${filled ? "" : "text-muted"}`}
+                >
+                  {digits[index] || ""}
+                </span>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </fieldset>
   );

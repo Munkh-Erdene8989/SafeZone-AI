@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { FormEvent, useState, useSyncExternalStore } from "react";
-import { Button, Card, Field, Logo } from "@/components/ui";
+import { DigitBoxes } from "@/components/digit-boxes";
+import { Button, Card, Logo } from "@/components/ui";
 import { apiPost, ApiError } from "@/lib/api";
 
 interface OtpState {
@@ -61,13 +62,12 @@ export default function VerifyPage() {
           </p>
         )}
         <form className="mt-6 space-y-4" onSubmit={onSubmit}>
-          <Field
-            label="6 оронтой код"
+          <DigitBoxes
+            length={6}
             value={code}
-            onChange={(event) => setCode(event.target.value)}
-            inputMode="numeric"
+            onChange={setCode}
+            label="6 оронтой код"
             autoComplete="one-time-code"
-            required
           />
           {error && <p className="text-sm text-danger">{error}</p>}
           <Button className="w-full" disabled={loading || !otp}>

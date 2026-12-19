@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Badge, Card, riskTone, statusTone } from "@/components/ui";
+import { RiskBadge } from "@/components/risk-badge";
+import { Badge, Card, statusTone } from "@/components/ui";
 import { riskLabel, statusLabel } from "@/lib/labels";
 import type { Inspection, InspectionStatus, RiskLevel } from "@/lib/types";
 
@@ -73,9 +74,7 @@ export function InspectionTable({
                 <div className="flex flex-wrap gap-2">
                   <Badge tone={statusTone(item.status)}>{statusLabel[item.status]}</Badge>
                   {(item.result?.riskLevel || item.aiRiskHint) && (
-                    <Badge tone={riskTone(item.result?.riskLevel || item.aiRiskHint)}>
-                      {riskLabel[(item.result?.riskLevel || item.aiRiskHint)!]}
-                    </Badge>
+                    <RiskBadge level={item.result?.riskLevel || item.aiRiskHint} />
                   )}
                 </div>
               </Card>

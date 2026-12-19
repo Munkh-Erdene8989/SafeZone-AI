@@ -4,9 +4,10 @@ import Link from "next/link";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
-import { Badge, Card, EmptyState, riskTone } from "@/components/ui";
+import { RiskBadge } from "@/components/risk-badge";
+import { ScoreStars } from "@/components/score-stars";
+import { Card, EmptyState } from "@/components/ui";
 import { ensureFirebase, getDb } from "@/lib/firebase";
-import { riskLabel } from "@/lib/labels";
 import type { Inspection } from "@/lib/types";
 
 export default function HistoryPage() {
@@ -50,15 +51,15 @@ export default function HistoryPage() {
       ) : (
         items.map((item) => (
           <Link key={item.id} href={`/app/inspections/${item.id}`}>
-            <Card className="mb-3 flex items-center justify-between">
-              <div>
-                <h2 className="font-semibold">{item.title}</h2>
-                <p className="text-sm text-muted">{item.publishedAt?.slice(0, 10)}</p>
+            <Card className="mb-3 space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="font-semibold">{item.title}</h2>
+                  <p className="text-sm text-muted">{item.publishedAt?.slice(0, 10)}</p>
+                </div>
+                {item.result && <RiskBadge level={item.result.riskLevel} />}
               </div>
-              <div className="text-right">
-                <p className="text-xl font-semibold">{item.result?.score}</p>
-                {item.result && <Badge tone={riskTone(item.result.riskLevel)}>{riskLabel[item.result.riskLevel]}</Badge>}
-              </div>
+              {item.result && <ScoreStars score={item.result.score} size="sm" animate={false} />}
             </Card>
           </Link>
         ))

@@ -4,9 +4,12 @@ import Link from "next/link";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
-import { Badge, Card, EmptyState, riskTone, statusTone } from "@/components/ui";
+import { ScoreStars } from "@/components/score-stars";
+import { RiskBadge } from "@/components/risk-badge";
+import { Badge, Card, EmptyState, statusTone } from "@/components/ui";
 import { ensureFirebase, getDb } from "@/lib/firebase";
-import { riskLabel, statusLabel } from "@/lib/labels";
+import { statusLabel } from "@/lib/labels";
+import { scoreToStars } from "@/lib/score";
 import type { Inspection } from "@/lib/types";
 
 export default function AppHomePage() {
@@ -29,10 +32,16 @@ export default function AppHomePage() {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-3xl bg-accent p-5 text-accent-ink">
-        <p className="text-sm font-semibold">Сүүлийн оноо</p>
-        <p className="mt-2 text-4xl font-semibold">{latestScore ?? "—"}</p>
-        <Link href="/app/new" className="mt-4 inline-flex rounded-2xl bg-[#1c1603] px-4 py-3 text-sm font-semibold text-[#f0c419]">
+      <section className="overflow-hidden rounded-3xl border border-accent/30 bg-elevated p-5">
+        <p className="text-sm font-semibold text-accent">Сүүлийн оноо</p>
+        {latestScore == null ? (
+          <p className="mt-2 text-4xl font-semibold">—</p>
+        ) : (
+          <div className="mt-2">
+            <ScoreStars score={latestScore} />
+          </div>
+        )}
+        <Link href="/app/new" className="mt-4 inline-flex rounded-2xl bg-accent px-4 py-3 text-sm font-semibold text-accent-ink">
           Шинэ шалгалт эхлүүлэх
         </Link>
       </section>
@@ -52,8 +61,10 @@ export default function AppHomePage() {
               </div>
               {item.status === "published" && item.result && (
                 <div className="mt-3 flex items-center gap-2">
-                  <Badge tone={riskTone(item.result.riskLevel)}>{riskLabel[item.result.riskLevel]}</Badge>
-                  <span className="text-sm">Оноо {item.result.score}</span>
+                  <RiskBadge level={item.result.riskLevel} />
+                  <span className="text-sm">
+                    {item.result.score} / 100 оноо · {scoreToStars(item.result.score)} / 5 од
+                  </span>
                 </div>
               )}
             </Card>

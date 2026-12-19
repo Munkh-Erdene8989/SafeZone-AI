@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { FormEvent, useState, useSyncExternalStore } from "react";
 import { useAuth } from "@/components/auth-provider";
-import { Button, Card, Field, Logo } from "@/components/ui";
+import { DigitBoxes } from "@/components/digit-boxes";
+import { Button, Card, Logo } from "@/components/ui";
 import { apiPost, ApiError } from "@/lib/api";
 
 interface PinSetupState {
@@ -68,25 +69,13 @@ export default function PinSetupPage() {
             : "Эхлээд утас эсвэл имэйлээ баталгаажуулна уу."}
         </p>
         <form className="mt-6 space-y-4" onSubmit={onSubmit}>
-          <Field
-            label="PIN код"
-            value={pin}
-            onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 4))}
-            inputMode="numeric"
-            autoComplete="new-password"
-            type="password"
-            maxLength={4}
-            required
-          />
-          <Field
-            label="PIN кодоо давтана уу"
+          <DigitBoxes length={4} value={pin} onChange={setPin} label="PIN код" autoComplete="one-time-code" />
+          <DigitBoxes
+            length={4}
             value={pinConfirm}
-            onChange={(event) => setPinConfirm(event.target.value.replace(/\D/g, "").slice(0, 4))}
-            inputMode="numeric"
-            autoComplete="new-password"
-            type="password"
-            maxLength={4}
-            required
+            onChange={setPinConfirm}
+            label="PIN кодоо давтана уу"
+            autoComplete="one-time-code"
           />
           {error && <p className="text-sm text-danger">{error}</p>}
           <Button className="w-full" disabled={loading || !setup}>

@@ -3,10 +3,13 @@
 import { useParams } from "next/navigation";
 import { doc, getDoc } from "firebase/firestore";
 import { useEffect, useState } from "react";
+import { HazardSigns } from "@/components/hazard-icon";
 import { PhotoGrid } from "@/components/photo-grid";
+import { RiskBadge } from "@/components/risk-badge";
+import { ScoreStars } from "@/components/score-stars";
 import { Button, Card } from "@/components/ui";
 import { ensureFirebase, getDb } from "@/lib/firebase";
-import { categoryLabel, riskLabel, severityLabel } from "@/lib/labels";
+import { categoryLabel, severityLabel } from "@/lib/labels";
 import type { Inspection } from "@/lib/types";
 
 export default function ReportPage() {
@@ -37,14 +40,26 @@ export default function ReportPage() {
         <p className="mt-2 text-sm text-muted">
           {inspection.userName} · {inspection.location || "Байршил заагаагүй"} · {inspection.publishedAt?.slice(0, 10)}
         </p>
-        <p className="mt-6 text-5xl font-semibold">{inspection.result.score}</p>
-        <p className="mt-2 text-sm">Эрсдэл: {riskLabel[inspection.result.riskLevel]}</p>
+        <div className="mt-6">
+          <ScoreStars score={inspection.result.score} animate={false} />
+        </div>
+        <div className="mt-3">
+          <RiskBadge level={inspection.result.riskLevel} />
+        </div>
         <p className="mt-4 leading-7">{inspection.result.summary}</p>
-        <div className="mt-4 grid gap-2 text-sm">
+        <div className="mt-4 grid gap-3 text-sm">
           {Object.entries(categoryLabel).map(([key, label]) => (
-            <div key={key} className="flex justify-between">
-              <span>{label}</span>
-              <span>{inspection.result?.categoryScores[key as keyof typeof categoryLabel]}</span>
+            <div key={key} className="space-y-1">
+              <div className="flex justify-between">
+                <span>{label}</span>
+                <span>{inspection.result?.categoryScores[key as keyof typeof categoryLabel]} / 100</span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-soft">
+                <div
+                  className="h-full rounded-full bg-accent"
+                  style={{ width: `${inspection.result?.categoryScores[key as keyof typeof categoryLabel] || 0}%` }}
+                />
+              </div>
             </div>
           ))}
         </div>
@@ -54,11 +69,14 @@ export default function ReportPage() {
         <h2 className="font-semibold">Өгсөн зөвлөгөө</h2>
         <ol className="mt-4 space-y-3">
           {inspection.result.advice.map((advice) => (
-            <li key={advice.id}>
-              <p className="font-semibold">
-                {advice.title} · {severityLabel[advice.severity]}
-              </p>
-              <p className="text-sm text-muted">{advice.detail}</p>
+            <li key={advice.id} className="flex items-start gap-3 rounded-2xl border border-line p-3">
+              <HazardSigns title={advice.title} detail={advice.detail} size={44} />
+              <div>
+                <p className="font-semibold">
+                  {advice.title} · {severityLabel[advice.severity]}
+                </p>
+                <p className="text-sm text-muted">{advice.detail}</p>
+              </div>
             </li>
           ))}
         </ol>

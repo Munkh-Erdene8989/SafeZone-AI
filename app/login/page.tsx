@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { DigitBoxes } from "@/components/digit-boxes";
+import { PageMotion } from "@/components/motion";
 import { Button, Card, Field, Logo } from "@/components/ui";
 import { apiPost, ApiError } from "@/lib/api";
 
@@ -65,16 +66,19 @@ export default function LoginPage() {
       );
       router.push("/login/verify");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Нэвтэрч чадсангүй. Дахин оролдоно уу.");
+      setError(err instanceof ApiError ? err.message : "Нэвтэрч чадсангүй. Дугаараа шалгаад дахин оролдоно уу.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5">
-      <Logo />
+    <PageMotion className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5 py-8">
+      <div data-animate="rise">
+        <Logo />
+      </div>
       <Card className="mt-8">
+      <div data-animate="card">
         <h1 className="text-2xl font-semibold">Нэвтрэх</h1>
         <p className="mt-2 text-sm text-muted">
           Утас эсвэл имэйлээ сонгоод үргэлжлүүлнэ. Анх удаа бол баталгаажуулах код илгээнэ, дараа нь 4 оронтой PIN-ээр нэвтэрнэ.
@@ -108,7 +112,9 @@ export default function LoginPage() {
               value={phone}
               onChange={setPhone}
               label="Утасны дугаар"
-              autoComplete="tel"
+              autoComplete="tel-national"
+              prefix="+976"
+              stripCountryCode
             />
           ) : (
             <Field
@@ -129,7 +135,8 @@ export default function LoginPage() {
         <Link href="/login/admin" className="mt-4 block text-center text-sm font-semibold text-accent">
           Админ нэвтрэх
         </Link>
+      </div>
       </Card>
-    </div>
+    </PageMotion>
   );
 }

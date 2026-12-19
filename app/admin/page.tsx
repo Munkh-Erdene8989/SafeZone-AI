@@ -2,6 +2,7 @@
 
 import { collection, onSnapshot } from "firebase/firestore";
 import { useEffect, useMemo, useState } from "react";
+import { ScoreStars } from "@/components/score-stars";
 import { Card } from "@/components/ui";
 import { ensureFirebase, getDb } from "@/lib/firebase";
 import type { Inspection } from "@/lib/types";
@@ -45,7 +46,13 @@ export default function AdminHomePage() {
         {cards.map(([label, value]) => (
           <Card key={label}>
             <p className="text-sm text-muted">{label}</p>
-            <p className="mt-3 text-3xl font-semibold">{value}</p>
+            {label === "Дундаж оноо" ? (
+              <div className="mt-3">
+                <ScoreStars score={Number(value)} size="sm" animate={false} />
+              </div>
+            ) : (
+              <p className="mt-3 text-3xl font-semibold">{value}</p>
+            )}
           </Card>
         ))}
       </div>

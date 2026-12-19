@@ -5,11 +5,14 @@ import { useParams } from "next/navigation";
 import { doc, onSnapshot } from "firebase/firestore";
 import { ref, uploadBytes } from "firebase/storage";
 import { useEffect, useState } from "react";
+import { HazardSigns } from "@/components/hazard-icon";
 import { PhotoGrid } from "@/components/photo-grid";
-import { Badge, Button, Card, riskTone, statusTone } from "@/components/ui";
+import { RiskBadge } from "@/components/risk-badge";
+import { ScoreStars } from "@/components/score-stars";
+import { Badge, Button, Card, statusTone } from "@/components/ui";
 import { apiPost, ApiError } from "@/lib/api";
 import { ensureFirebase, getDb, getFirebaseStorage } from "@/lib/firebase";
-import { categoryLabel, followUpLabel, riskLabel, severityLabel, statusLabel } from "@/lib/labels";
+import { categoryLabel, followUpLabel, severityLabel, statusLabel } from "@/lib/labels";
 import { prepareImage } from "@/lib/image";
 import type { Inspection } from "@/lib/types";
 
@@ -82,19 +85,29 @@ export default function InspectionDetailPage() {
       {inspection.status === "published" && inspection.result && (
         <>
           <Card>
-            <div className="flex items-end justify-between">
+            <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-sm text-muted">Таны оноо</p>
-                <p className="text-5xl font-semibold">{inspection.result.score}</p>
+                <div className="mt-2">
+                  <ScoreStars score={inspection.result.score} />
+                </div>
               </div>
-              <Badge tone={riskTone(inspection.result.riskLevel)}>{riskLabel[inspection.result.riskLevel]}</Badge>
+              <RiskBadge level={inspection.result.riskLevel} />
             </div>
             <p className="mt-4 text-sm leading-6">{inspection.result.summary}</p>
             <div className="mt-4 grid gap-2">
               {Object.entries(categoryLabel).map(([key, label]) => (
-                <div key={key} className="flex items-center justify-between text-sm">
-                  <span className="text-muted">{label}</span>
-                  <span>{inspection.result?.categoryScores[key as keyof typeof categoryLabel]}</span>
+                <div key={key} className="space-y-1">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted">{label}</span>
+                    <span>{inspection.result?.categoryScores[key as keyof typeof categoryLabel]} / 100</span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-soft">
+                    <div
+                      className="h-full rounded-full bg-accent"
+                      style={{ width: `${inspection.result?.categoryScores[key as keyof typeof categoryLabel] || 0}%` }}
+                    />
+                  </div>
                 </div>
               ))}
             </div>
@@ -119,11 +132,18 @@ export default function InspectionDetailPage() {
                 const progress = inspection.progress?.[advice.id];
                 return (
                   <article key={advice.id} className="rounded-2xl border border-line p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-semibold">{advice.title}</h3>
-                      <Badge tone={advice.severity === "urgent" ? "danger" : "warn"}>{severityLabel[advice.severity]}</Badge>
+                    <div className="flex items-start gap-3">
+                      <HazardSigns title={advice.title} detail={advice.detail} />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="font-semibold">{advice.title}</h3>
+                          <Badge tone={advice.severity === "urgent" ? "danger" : advice.severity === "attention" ? "warn" : "accent"}>
+                            {severityLabel[advice.severity]}
+                          </Badge>
+                        </div>
+                        <p className="mt-2 text-sm leading-6 text-muted">{advice.detail}</p>
+                      </div>
                     </div>
-                    <p className="mt-2 text-sm leading-6 text-muted">{advice.detail}</p>
                     {progress?.done ? (
                       <p className="mt-3 text-sm text-ok">Хийгдсэн</p>
                     ) : (

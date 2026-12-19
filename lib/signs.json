@@ -1,0 +1,330 @@
+{
+  "signs": [
+    {
+      "id": "electric-shock",
+      "type": "warning",
+      "name_mn": "Цахилгааны аюул",
+      "app_category": "Гал, цахилгаан",
+      "keywords": [
+        "самбар",
+        "таслуур",
+        "утас",
+        "кабель",
+        "залгуур",
+        "тэлэгч",
+        "цахилгаан",
+        "газардуулга"
+      ],
+      "default_level": "Өндөр",
+      "svg": "svg/electric-shock.svg",
+      "png": "png/electric-shock.png"
+    },
+    {
+      "id": "fire-flammable",
+      "type": "warning",
+      "name_mn": "Шатамхай бодис, галын аюул",
+      "app_category": "Гал, цахилгаан",
+      "keywords": [
+        "шатамхай",
+        "түлш",
+        "тос",
+        "аэрозоль",
+        "хөөс",
+        "пенопласт",
+        "түймэр"
+      ],
+      "default_level": "Өндөр",
+      "svg": "svg/fire-flammable.svg",
+      "png": "png/fire-flammable.png"
+    },
+    {
+      "id": "hot-surface",
+      "type": "warning",
+      "name_mn": "Халуун гадаргуу, зуух",
+      "app_category": "Орчин",
+      "keywords": [
+        "зуух",
+        "яндан",
+        "халаалт",
+        "халуун"
+      ],
+      "default_level": "Өндөр",
+      "svg": "svg/hot-surface.svg",
+      "png": "png/hot-surface.png"
+    },
+    {
+      "id": "toxic-gas-co",
+      "type": "warning",
+      "name_mn": "Утаа, CO хий",
+      "app_category": "Орчин",
+      "keywords": [
+        "утаа",
+        "co",
+        "нүүрсхүчлийн",
+        "агааржуулалт",
+        "хий"
+      ],
+      "default_level": "Ноцтой",
+      "svg": "svg/toxic-gas-co.svg",
+      "png": "png/toxic-gas-co.png"
+    },
+    {
+      "id": "rotating-parts",
+      "type": "warning",
+      "name_mn": "Эргэлдэх эд анги",
+      "app_category": "Тоног төхөөрөмж",
+      "keywords": [
+        "дамар",
+        "тууз",
+        "эргэлдэх",
+        "хамгаалалтын хаалт",
+        "хөдөлгөөнт"
+      ],
+      "default_level": "Өндөр",
+      "svg": "svg/rotating-parts.svg",
+      "png": "png/rotating-parts.png"
+    },
+    {
+      "id": "pressure-vessel",
+      "type": "warning",
+      "name_mn": "Даралтат сав, компрессор",
+      "app_category": "Тоног төхөөрөмж",
+      "keywords": [
+        "компрессор",
+        "даралт",
+        "баллон",
+        "ресивер",
+        "хоолой",
+        "шланг"
+      ],
+      "default_level": "Дунд",
+      "svg": "svg/pressure-vessel.svg",
+      "png": "png/pressure-vessel.png"
+    },
+    {
+      "id": "tyre-burst",
+      "type": "warning",
+      "name_mn": "Дугуй тэсрэх аюул",
+      "app_category": "Тоног төхөөрөмж",
+      "keywords": [
+        "дугуй",
+        "хийлэх",
+        "тэсрэх",
+        "обуд"
+      ],
+      "default_level": "Өндөр",
+      "svg": "svg/tyre-burst.svg",
+      "png": "png/tyre-burst.png"
+    },
+    {
+      "id": "crush-lifting",
+      "type": "warning",
+      "name_mn": "Дарагдах, өргөгч",
+      "app_category": "Тоног төхөөрөмж",
+      "keywords": [
+        "домкрат",
+        "өргөгч",
+        "подъемник",
+        "ачаа",
+        "дарагдах"
+      ],
+      "default_level": "Өндөр",
+      "svg": "svg/crush-lifting.svg",
+      "png": "png/crush-lifting.png"
+    },
+    {
+      "id": "slippery-floor",
+      "type": "warning",
+      "name_mn": "Хальтирах шал",
+      "app_category": "Эмх цэгц",
+      "keywords": [
+        "хальтирах",
+        "асгарсан",
+        "тос",
+        "мөс",
+        "шал",
+        "шалан",
+        "гулгамтгай"
+      ],
+      "default_level": "Дунд",
+      "svg": "svg/slippery-floor.svg",
+      "png": "png/slippery-floor.png"
+    },
+    {
+      "id": "trip-hazard",
+      "type": "warning",
+      "name_mn": "Бүдрэх, эмх цэгцгүй",
+      "app_category": "Эмх цэгц",
+      "keywords": [
+        "бүдрэх",
+        "овоолсон",
+        "хоолой шалан дээр",
+        "эмх замбараагүй",
+        "хог",
+        "цэгцлэх"
+      ],
+      "default_level": "Дунд",
+      "svg": "svg/trip-hazard.svg",
+      "png": "png/trip-hazard.png"
+    },
+    {
+      "id": "general-warning",
+      "type": "warning",
+      "name_mn": "Ерөнхий анхааруулга",
+      "app_category": "Бусад",
+      "keywords": [
+        "анхаар",
+        "бусад"
+      ],
+      "default_level": "Дунд",
+      "svg": "svg/general-warning.svg",
+      "png": "png/general-warning.png"
+    },
+    {
+      "id": "no-open-flame",
+      "type": "prohibition",
+      "name_mn": "Задгай гал хориглоно",
+      "app_category": "Гал, цахилгаан",
+      "keywords": [
+        "задгай гал",
+        "гагнуур",
+        "шатамхай"
+      ],
+      "default_level": null,
+      "svg": "svg/no-open-flame.svg",
+      "png": "png/no-open-flame.png"
+    },
+    {
+      "id": "no-smoking",
+      "type": "prohibition",
+      "name_mn": "Тамхи татахыг хориглоно",
+      "app_category": "Гал, цахилгаан",
+      "keywords": [
+        "тамхи"
+      ],
+      "default_level": null,
+      "svg": "svg/no-smoking.svg",
+      "png": "png/no-smoking.png"
+    },
+    {
+      "id": "wear-helmet",
+      "type": "mandatory",
+      "name_mn": "Хамгаалалтын малгай өмс",
+      "app_category": "Хамгаалах хэрэгсэл",
+      "keywords": [
+        "малгай",
+        "helmet"
+      ],
+      "default_level": null,
+      "svg": "svg/wear-helmet.svg",
+      "png": "png/wear-helmet.png"
+    },
+    {
+      "id": "wear-gloves",
+      "type": "mandatory",
+      "name_mn": "Бээлий өмс",
+      "app_category": "Хамгаалах хэрэгсэл",
+      "keywords": [
+        "бээлий"
+      ],
+      "default_level": null,
+      "svg": "svg/wear-gloves.svg",
+      "png": "png/wear-gloves.png"
+    },
+    {
+      "id": "wear-eye-protection",
+      "type": "mandatory",
+      "name_mn": "Нүдний хамгаалалт зүү",
+      "app_category": "Хамгаалах хэрэгсэл",
+      "keywords": [
+        "нүдний шил",
+        "нүд",
+        "гагнуур",
+        "нүүрний хаалт"
+      ],
+      "default_level": null,
+      "svg": "svg/wear-eye-protection.svg",
+      "png": "png/wear-eye-protection.png"
+    },
+    {
+      "id": "wear-safety-shoes",
+      "type": "mandatory",
+      "name_mn": "Хамгаалалтын гутал өмс",
+      "app_category": "Хамгаалах хэрэгсэл",
+      "keywords": [
+        "гутал",
+        "хөл"
+      ],
+      "default_level": null,
+      "svg": "svg/wear-safety-shoes.svg",
+      "png": "png/wear-safety-shoes.png"
+    },
+    {
+      "id": "disconnect-power",
+      "type": "mandatory",
+      "name_mn": "Засварын өмнө гүйдлээ тасал",
+      "app_category": "Гал, цахилгаан",
+      "keywords": [
+        "тасла",
+        "засвар",
+        "цахилгаанчин",
+        "гүйдэл"
+      ],
+      "default_level": null,
+      "svg": "svg/disconnect-power.svg",
+      "png": "png/disconnect-power.png"
+    },
+    {
+      "id": "fire-extinguisher",
+      "type": "fire",
+      "name_mn": "Гал унтраагуур",
+      "app_category": "Гал, цахилгаан",
+      "keywords": [
+        "гал унтраагуур",
+        "галын хор"
+      ],
+      "default_level": null,
+      "svg": "svg/fire-extinguisher.svg",
+      "png": "png/fire-extinguisher.png"
+    },
+    {
+      "id": "first-aid",
+      "type": "safe",
+      "name_mn": "Анхны тусламж",
+      "app_category": "Хамгаалах хэрэгсэл",
+      "keywords": [
+        "анхны тусламж",
+        "эмийн сан"
+      ],
+      "default_level": null,
+      "svg": "svg/first-aid.svg",
+      "png": "png/first-aid.png"
+    }
+  ],
+  "levels": [
+    {
+      "id": "low",
+      "name_mn": "Бага",
+      "color": "#2E7D4F",
+      "svg": "svg/level-low.svg"
+    },
+    {
+      "id": "medium",
+      "name_mn": "Дунд",
+      "color": "#B8860B",
+      "svg": "svg/level-medium.svg"
+    },
+    {
+      "id": "high",
+      "name_mn": "Өндөр",
+      "color": "#D2691E",
+      "svg": "svg/level-high.svg"
+    },
+    {
+      "id": "critical",
+      "name_mn": "Ноцтой",
+      "color": "#C62828",
+      "svg": "svg/level-critical.svg"
+    }
+  ]
+}

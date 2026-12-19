@@ -41,7 +41,7 @@ export function UserShell({ children }: { children: React.ReactNode }) {
       </header>
       <p className="mb-4 text-sm text-muted">{profile?.name ? `${profile.name} · ${organizationName(profile) || "Байгууллага заагаагүй"}` : "Миний мэдээлэл"}</p>
       <main className="flex-1">{children}</main>
-      <nav className="no-print fixed inset-x-0 bottom-0 border-t border-line bg-bg/95 px-4 py-3 backdrop-blur">
+      <nav className="no-print fixed inset-x-0 bottom-0 border-t border-line bg-bg/90 px-4 py-3 backdrop-blur-xl">
         <div className="mx-auto grid max-w-3xl grid-cols-4 gap-2">
           {links.map((link) => {
             const active = pathname === link.href;
@@ -49,7 +49,7 @@ export function UserShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-2xl px-2 py-3 text-center text-sm font-semibold ${active ? "bg-accent text-accent-ink" : "bg-elevated text-muted"}`}
+                className={`rounded-2xl px-2 py-3 text-center text-sm font-semibold transition ${active ? "bg-accent text-accent-ink" : "bg-elevated text-muted hover:text-ink"}`}
               >
                 {link.label}
               </Link>

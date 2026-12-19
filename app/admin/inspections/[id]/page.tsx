@@ -3,8 +3,11 @@
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
+import { HazardSigns } from "@/components/hazard-icon";
 import { PhotoGrid } from "@/components/photo-grid";
-import { Badge, Button, Card, Field, TextArea, riskTone, statusTone } from "@/components/ui";
+import { RiskBadge } from "@/components/risk-badge";
+import { ScoreStars } from "@/components/score-stars";
+import { Badge, Button, Card, Field, TextArea, statusTone } from "@/components/ui";
 import { apiGet, apiPost, ApiError } from "@/lib/api";
 import { categoryLabel, riskLabel, severityLabel, statusLabel } from "@/lib/labels";
 import type { AdviceItem, CategoryScores, Inspection, InspectionPrivate, RiskLevel } from "@/lib/types";
@@ -169,7 +172,7 @@ export default function AdminInspectionPage() {
         </div>
         <div className="flex gap-2">
           <Badge tone={statusTone(inspection.status)}>{statusLabel[inspection.status]}</Badge>
-          {priv?.ai && <Badge tone={riskTone(priv.ai.riskLevel)}>{riskLabel[priv.ai.riskLevel]}</Badge>}
+          {priv?.ai && <RiskBadge level={priv.ai.riskLevel} />}
         </div>
       </div>
 
@@ -191,6 +194,9 @@ export default function AdminInspectionPage() {
       {priv?.ai && (
         <>
           <Card className="grid gap-4 md:grid-cols-2">
+            <div className="md:col-span-2">
+              <ScoreStars score={score} size="md" />
+            </div>
             <Field label="Илгээх оноо" type="number" min={0} max={100} value={score} onChange={(event) => setScore(Number(event.target.value))} />
             <label className="block space-y-2">
               <span className="text-sm font-medium">Эрсдэл</span>
@@ -224,9 +230,12 @@ export default function AdminInspectionPage() {
             <h2 className="font-semibold">Системийн олсон эрсдэл</h2>
             <div className="mt-3 space-y-3">
               {priv.ai.findings.map((finding) => (
-                <article key={finding.id} className="rounded-2xl border border-line p-4">
-                  <p className="font-semibold">{finding.title}</p>
-                  <p className="mt-1 text-sm text-muted">{finding.detail}</p>
+                <article key={finding.id} className="flex items-start gap-3 rounded-2xl border border-line p-4">
+                  <HazardSigns title={finding.title} detail={finding.detail} size={44} />
+                  <div>
+                    <p className="font-semibold">{finding.title}</p>
+                    <p className="mt-1 text-sm text-muted">{finding.detail}</p>
+                  </div>
                 </article>
               ))}
             </div>
@@ -244,7 +253,10 @@ export default function AdminInspectionPage() {
                       <input type="checkbox" className="mt-1" checked={Boolean(current)} onChange={() => toggleAdvice(item)} />
                       <span className="flex-1">
                         <span className="flex items-center justify-between gap-2">
-                          <span className="font-semibold">{item.title}</span>
+                          <span className="flex items-center gap-2 font-semibold">
+                            <HazardSigns title={current?.title || item.title} detail={current?.detail || item.detail} size={36} />
+                            {item.title}
+                          </span>
                           <Badge>{severityLabel[item.severity]}</Badge>
                         </span>
                       </span>
@@ -303,9 +315,12 @@ export default function AdminInspectionPage() {
         </Button>
         {extras.map((item) => (
           <div key={item.id} className="flex items-start justify-between gap-3 rounded-2xl border border-line p-3">
-            <div>
-              <p className="font-semibold">{item.title}</p>
-              <p className="text-sm text-muted">{item.detail}</p>
+            <div className="flex items-start gap-3">
+              <HazardSigns title={item.title} detail={item.detail} size={36} />
+              <div>
+                <p className="font-semibold">{item.title}</p>
+                <p className="text-sm text-muted">{item.detail}</p>
+              </div>
             </div>
             <button type="button" className="text-sm text-danger" onClick={() => setExtras((current) => current.filter((advice) => advice.id !== item.id))}>
               Хасах

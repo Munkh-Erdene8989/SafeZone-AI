@@ -1,12 +1,11 @@
 import Link from "next/link";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
+import { SafetyMark } from "./safety-art";
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/" className="inline-flex items-center gap-3">
-      <span className="grid h-10 w-10 place-items-center rounded-2xl bg-accent text-sm font-black text-accent-ink">
-        ХАБ
-      </span>
+      <SafetyMark className="h-11 w-11" />
       {!compact && (
         <span>
           <span className="block text-sm font-semibold tracking-wide">SafeWork</span>
@@ -31,7 +30,7 @@ export function Button({
 
   return (
     <button
-      className={`inline-flex min-h-12 items-center justify-center rounded-2xl px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center rounded-2xl px-4 text-sm font-semibold transition duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 ${styles} ${className}`}
       {...props}
     >
       {children}
@@ -72,7 +71,7 @@ export function TextArea({
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-3xl border border-line bg-elevated p-5 ${className}`}>{children}</section>;
+  return <section className={`rounded-3xl border border-line bg-elevated/90 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.18)] ${className}`}>{children}</section>;
 }
 
 export function Badge({
